@@ -1,0 +1,26 @@
+@page "{id:int}"
+@model Arrendaki.Pages.Imoveis.EditarModel
+@{
+    ViewData["Title"] = "Editar imóvel";
+}
+<h1>Editar imóvel</h1>
+
+<form method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <label asp-for="Dados.Titulo">Título</label>
+    <input asp-for="Dados.Titulo" class="form-control mb-2" />
+    <label asp-for="Dados.PrecoMensal">Renda mensal (Kz)</label>
+    <input asp-for="Dados.PrecoMensal" type="number" min="1" step="any" class="form-control mb-2" />
+    <label asp-for="Dados.Provincia">Província</label>
+    <input asp-for="Dados.Provincia" class="form-control mb-2" />
+    <label asp-for="Dados.Municipio">Município</label>
+    <input asp-for="Dados.Municipio" class="form-control mb-2" />
+    <label asp-for="Dados.Bairro">Bairro</label>
+    <input asp-for="Dados.Bairro" class="form-control mb-2" />
+    <label asp-for="Dados.Tipologia">Tipologia</label>
+    <input asp-for="Dados.Tipologia" class="form-control mb-2" />
+    <label asp-for="Dados.Descricao">Descrição</label>
+    <textarea asp-for="Dados.Descricao" class="form-control mb-2"></textarea>
+    <button class="btn btn-success">Guardar alterações</button>
+    <a asp-page="Index" class="btn btn-link">Cancelar</a>
+</form>

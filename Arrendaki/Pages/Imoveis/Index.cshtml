@@ -1,0 +1,58 @@
+@page
+@model Arrendaki.Pages.Imoveis.IndexModel
+@{
+    ViewData["Title"] = "Meus imóveis";
+}
+<h1>Meus imóveis</h1>
+@if (Model.Mensagem is not null)
+{
+    <div class="alert alert-warning">@Model.Mensagem</div>
+}
+
+<form method="post" class="my-3">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <label asp-for="Novo.Titulo">Título</label>
+    <input asp-for="Novo.Titulo" class="form-control mb-2" />
+    <label asp-for="Novo.PrecoMensal">Renda mensal (Kz)</label>
+    <input asp-for="Novo.PrecoMensal" type="number" min="1" step="1" class="form-control mb-2" />
+    <label asp-for="Novo.Provincia">Província</label>
+    <input asp-for="Novo.Provincia" class="form-control mb-2" />
+    <label asp-for="Novo.Municipio">Município</label>
+    <input asp-for="Novo.Municipio" class="form-control mb-2" />
+    <label asp-for="Novo.Bairro">Bairro</label>
+    <input asp-for="Novo.Bairro" class="form-control mb-2" />
+    <label asp-for="Novo.Tipologia">Tipologia</label>
+    <input asp-for="Novo.Tipologia" class="form-control mb-2" placeholder="Ex.: T3" />
+    <label asp-for="Novo.Descricao">Descrição</label>
+    <textarea asp-for="Novo.Descricao" class="form-control mb-2"></textarea>
+    <button class="btn btn-success">Guardar rascunho</button>
+</form>
+
+<ul class="list-group">
+    @foreach (var i in Model.Imoveis)
+    {
+        <li class="list-group-item">
+            <strong>@i.Titulo</strong> (@(i.Publicado ? "publicado" : "rascunho"))<br />
+            @i.Tipologia, @i.Bairro, @i.Municipio, @i.Provincia: @i.PrecoMensal.ToString("N0") Kz
+            <p>@i.Descricao</p>
+            <a asp-page="Editar" asp-route-id="@i.Id" class="btn btn-outline-primary btn-sm mb-1">Editar</a>
+            <a asp-page="Fotos" asp-route-id="@i.Id" class="btn btn-outline-primary btn-sm mb-1">Fotografias</a>
+            @if (i.Publicado)
+            {
+                <form method="post" asp-page-handler="Despublicar" asp-route-id="@i.Id">
+                    <button class="btn btn-outline-secondary btn-sm">Despublicar</button>
+                </form>
+            }
+            else
+            {
+                <form method="post" asp-page-handler="Publicar" asp-route-id="@i.Id">
+                    <button class="btn btn-outline-success btn-sm">Publicar</button>
+                </form>
+            }
+            <form method="post" asp-page-handler="Apagar" asp-route-id="@i.Id"
+                  onsubmit="return confirm('Apagar este imóvel?')">
+                <button class="btn btn-outline-danger btn-sm mt-1">Apagar</button>
+            </form>
+        </li>
+    }
+</ul>

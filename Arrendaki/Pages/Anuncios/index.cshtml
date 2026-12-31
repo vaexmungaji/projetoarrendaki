@@ -1,0 +1,31 @@
+@page
+@model Arrendaki.Pages.Anuncios.IndexModel
+@{
+    ViewData["Title"] = "Imóveis para arrendar";
+}
+<h1>Imóveis para arrendar</h1>
+@if (Model.Anuncios.Count == 0)
+{
+    <p>Ainda não há anúncios publicados.</p>
+}
+
+<div class="row g-3">
+    @foreach (var a in Model.Anuncios)
+    {
+        <div class="col-md-4">
+            <div class="card h-100">
+                @if (a.Foto is not null)
+                {
+                    <img src="~/uploads/@a.Foto" alt="@a.Imovel.Titulo" class="card-img-top"
+                         style="height:200px;object-fit:cover" />
+                }
+                <div class="card-body">
+                    <h2 class="h5">@a.Imovel.Titulo</h2>
+                    <p>@a.Imovel.Tipologia, @a.Imovel.Bairro, @a.Imovel.Municipio</p>
+                    <strong>@a.Imovel.PrecoMensal.ToString("N0") Kz por mês</strong>
+                    <p class="text-muted small mb-0">Propriedade não verificada</p>
+                </div>
+            </div>
+        </div>
+    }
+</div>
