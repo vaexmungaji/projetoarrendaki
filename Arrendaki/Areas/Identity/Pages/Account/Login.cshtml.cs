@@ -7,7 +7,10 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 namespace Arrendaki.Areas.Identity.Pages.Account;
 
 [AllowAnonymous]
-public class LoginModel(SignInManager<IdentityUser> signInManager) : PageModel
+public class LoginModel(
+    SignInManager<IdentityUser> signInManager,
+    UserManager<IdentityUser> userManager,
+    ILogger<LoginModel> logger) : PageModel
 {
     [BindProperty]
     public InputModel Input { get; set; } = new();
@@ -29,11 +32,15 @@ public class LoginModel(SignInManager<IdentityUser> signInManager) : PageModel
         public bool RememberMe { get; set; }
     }
 
-    public void OnGet() => ReturnUrl = Url.IsLocalUrl(ReturnUrl) ? ReturnUrl : Url.Content("~/");
+    public void OnGet()
+    {
+        if (!Url.IsLocalUrl(ReturnUrl))
+            ReturnUrl = null;
+    }
 
     public async Task<IActionResult> OnPostAsync()
     {
-        ReturnUrl = Url.IsLocalUrl(ReturnUrl) ? ReturnUrl : Url.Content("~/");
+        ReturnUrl = Url.IsLocalUrl(ReturnUrl) ? ReturnUrl : null;
         if (!ModelState.IsValid)
             return Page();
 
@@ -44,10 +51,18 @@ public class LoginModel(SignInManager<IdentityUser> signInManager) : PageModel
             lockoutOnFailure: true);
 
         if (result.Succeeded)
-            return LocalRedirect(ReturnUrl);
+        {
+            if (!string.IsNullOrEmpty(ReturnUrl))
+                return LocalRedirect(ReturnUrl);
+
+            return LocalRedirect(await ObterDestinoPerfilAsync(Input.Email));
+        }
 
         if (result.RequiresTwoFactor)
+        {
+            ReturnUrl ??= await ObterDestinoPerfilAsync(Input.Email);
             return RedirectToPage("./LoginWith2fa", new { ReturnUrl, Input.RememberMe });
+        }
 
         if (result.IsLockedOut)
         {
@@ -59,5 +74,26 @@ public class LoginModel(SignInManager<IdentityUser> signInManager) : PageModel
             ? "Confirme o seu endereço de e-mail antes de iniciar sessão."
             : "E-mail ou palavra-passe inválidos.");
         return Page();
+    }
+
+    private async Task<string> ObterDestinoPerfilAsync(string email)
+    {
+        var user = await userManager.FindByEmailAsync(email)
+            ?? throw new InvalidOperationException(
+                "A conta autenticada não foi encontrada para determinar o perfil.");
+
+        if (await userManager.IsInRoleAsync(user, "SuperAdmin"))
+            return "/Admin";
+
+        if (await userManager.IsInRoleAsync(user, "Proprietario"))
+            return "/Imoveis";
+
+        if (await userManager.IsInRoleAsync(user, "Utilizador"))
+            return "/Visitas";
+
+        logger.LogWarning(
+            "A conta {UserId} iniciou sessão sem um perfil Arrendaki reconhecido.",
+            user.Id);
+        return "/";
     }
 }
