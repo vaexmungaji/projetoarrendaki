@@ -1,0 +1,109 @@
+@page
+@model Arrendaki.Pages.Admin.PagamentosModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Pagamentos";
+}
+
+<section class="admin-dashboard admin-payments">
+    <header class="dashboard-heading">
+        <div>
+            <span class="dashboard-eyebrow">GESTÃO FINANCEIRA</span>
+            <h1>Pagamentos por confirmar</h1>
+            <p>Consulte os comprovativos e confirme cada pagamento no extrato bancário.</p>
+        </div>
+        <a asp-page="/Admin/Index" class="payment-back-link">Voltar ao painel</a>
+    </header>
+
+    <section class="payment-summary" aria-label="Resumo de pagamentos">
+        <span class="payment-summary-icon"><i class="bi bi-receipt" aria-hidden="true"></i></span>
+        <div>
+            <span class="payment-summary-label">Aguardam análise</span>
+            <strong>@Model.Pendentes.Count</strong>
+        </div>
+    </section>
+
+    @if (Model.Pendentes.Count == 0)
+    {
+        <section class="payment-empty" role="status">
+            <span class="payment-empty-icon"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
+            <h2>Não há pagamentos pendentes</h2>
+            <p>Os pagamentos que precisarem de confirmação aparecerão aqui.</p>
+        </section>
+    }
+    else
+    {
+        <div class="payment-list">
+            @foreach (var p in Model.Pendentes)
+            {
+                var tipoPagamento = p.Tipo == Arrendaki.Models.TipoPagamento.Destaque
+                    ? "Destaque"
+                    : "Anúncio";
+
+                <article class="payment-card">
+                    <header class="payment-card-heading">
+                        <div>
+                            <span class="payment-type-label">@tipoPagamento</span>
+                            <h2>@p.Imovel.Titulo</h2>
+                            <p>@p.Imovel.Bairro, @p.Imovel.Municipio, @p.Imovel.Provincia</p>
+                        </div>
+                        <div class="payment-amount">
+                            <span>Valor</span>
+                            <strong>@p.Valor.ToString("N0", CultureInfo.GetCultureInfo("pt-PT")) <small>Kz</small></strong>
+                        </div>
+                    </header>
+
+                    <dl class="payment-metadata">
+                        <div>
+                            <dt>Referência</dt>
+                            <dd>#@p.Id</dd>
+                        </div>
+                        <div>
+                            <dt>Tipo de pagamento</dt>
+                            <dd>@tipoPagamento</dd>
+                        </div>
+                        <div>
+                            <dt>Enviado em</dt>
+                            <dd>@p.CriadoEm.ToLocalTime().ToString("dd/MM/yyyy")</dd>
+                        </div>
+                    </dl>
+
+                    <div class="payment-proof">
+                        @if (!string.IsNullOrWhiteSpace(p.Comprovativo))
+                        {
+                            <a asp-page-handler="Comprovativo" asp-route-id="@p.Id" target="_blank" rel="noopener">
+                                <i class="bi bi-file-earmark-arrow-up" aria-hidden="true"></i>
+                                Abrir comprovativo
+                            </a>
+                        }
+                        else
+                        {
+                            <span>Não foi anexado um comprovativo.</span>
+                        }
+                    </div>
+
+                    <div class="payment-actions">
+                        <form method="post" asp-page-handler="Aprovar" class="payment-approve-form">
+                            <input type="hidden" name="id" value="@p.Id" />
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-check-lg" aria-hidden="true"></i>
+                                Aprovar pagamento
+                            </button>
+                        </form>
+
+                        <form method="post" asp-page-handler="Rejeitar" class="payment-reject-form"
+                              data-confirm="Rejeitar o pagamento deste anúncio?">
+                            <input type="hidden" name="id" value="@p.Id" />
+                            <label for="motivo-@p.Id">Motivo da rejeição</label>
+                            <div>
+                                <input id="motivo-@p.Id" name="motivo" class="form-control"
+                                       placeholder="Indique o motivo" maxlength="300" required />
+                                <button type="submit" class="btn btn-outline-danger">Rejeitar</button>
+                            </div>
+                        </form>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</section>

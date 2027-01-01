@@ -1,4 +1,7 @@
-﻿@{
+﻿@using System.Security.Claims
+@using Microsoft.EntityFrameworkCore
+@inject ApplicationDbContext Db
+@{
     var isAdminArea =
         User.IsInRole("SuperAdmin") &&
         Context.Request.Path.StartsWithSegments("/Admin");
@@ -11,6 +14,28 @@
     var anunciosAtivo = adminPath.StartsWith("/Admin/Anuncios", StringComparison.OrdinalIgnoreCase);
 
     var subscricoesAtivo = adminPath.StartsWith("/Admin/Subscricoes", StringComparison.OrdinalIgnoreCase);
+
+    var pagamentosAtivo = adminPath.StartsWith("/Admin/Pagamentos", StringComparison.OrdinalIgnoreCase);
+
+    var pedidosRecebidosPorTratar = 0;
+    var respostasDeVisitaPorLer = 0;
+    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    if (User.Identity?.IsAuthenticated == true && !string.IsNullOrEmpty(userId))
+    {
+        respostasDeVisitaPorLer = await Db.PedidosVisita.CountAsync(p =>
+            p.UtilizadorId == userId &&
+            p.Estado != Arrendaki.Models.PedidoVisita.EstadoPendente &&
+            !p.RespostaVisualizada);
+
+        if (User.IsInRole("Proprietario") || User.IsInRole("SuperAdmin"))
+        {
+            pedidosRecebidosPorTratar = await Db.PedidosVisita.CountAsync(p =>
+                p.Imovel.ProprietarioId == userId &&
+                p.Estado == Arrendaki.Models.PedidoVisita.EstadoPendente);
+        }
+    }
+
+    string ContagemNotificacao(int total) => total > 99 ? "99+" : total.ToString();
 }
 
 <!DOCTYPE html>
@@ -71,7 +96,7 @@
                        aria-current="@(dashboardAtivo ? "page" : null)">
 
                         <i class="bi bi-grid-1x2"></i>
-                        <span>Dashboard</span>
+                        <span>Painel</span>
                     </a>
 
                     <a asp-page="/Admin/Anuncios" class="admin-nav-link @(anunciosAtivo ? "active" : "")"
@@ -88,6 +113,12 @@
                         <span>Subscrições</span>
                     </a>
 
+                    <a asp-page="/Admin/Pagamentos" class="admin-nav-link @(pagamentosAtivo ? "active" : "")"
+                       aria-current="@(pagamentosAtivo ? "page" : null)">
+                        <i class="bi bi-cash-stack" aria-hidden="true"></i>
+                        <span>Pagamentos</span>
+                    </a>
+
                     <a asp-page="/Admin/Utilizadores" class="admin-nav-link @(adminPath.StartsWith("/Admin/Utilizadores", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
                        aria-current="@(adminPath.StartsWith("/Admin/Utilizadores", StringComparison.OrdinalIgnoreCase) ? "page" : null)">
                         <i class="bi bi-people" aria-hidden="true"></i>
@@ -101,6 +132,29 @@
                 <div class="admin-menu-label">
                     PLATAFORMA
                 </div>
+
+                <a asp-page="/Visitas/Index" class="admin-nav-link @(respostasDeVisitaPorLer > 0 ? "admin-nav-notification" : "")"
+                   aria-label="Os meus pedidos@(respostasDeVisitaPorLer > 0 ? $", {respostasDeVisitaPorLer} respostas por ler" : "")">
+                    <i class="bi bi-calendar-check"></i>
+                    <span>Os meus pedidos</span>
+                    @if (respostasDeVisitaPorLer > 0)
+                    {
+                        <span class="nav-notification-badge" aria-hidden="true">@ContagemNotificacao(respostasDeVisitaPorLer)</span>
+                    }
+                </a>
+
+                @if (User.IsInRole("Proprietario") || pedidosRecebidosPorTratar > 0)
+                {
+                    <a asp-page="/Imoveis/Pedidos" class="admin-nav-link @(pedidosRecebidosPorTratar > 0 ? "admin-nav-notification" : "")"
+                       aria-label="Pedidos de visita@(pedidosRecebidosPorTratar > 0 ? $", {pedidosRecebidosPorTratar} por tratar" : "")">
+                        <i class="bi bi-inbox"></i>
+                        <span>Pedidos recebidos</span>
+                        @if (pedidosRecebidosPorTratar > 0)
+                        {
+                            <span class="nav-notification-badge" aria-hidden="true">@ContagemNotificacao(pedidosRecebidosPorTratar)</span>
+                        }
+                    </a>
+                }
 
                 <a asp-page="/Index" class="admin-nav-link">
                     <i class="bi bi-globe2"></i>
@@ -173,6 +227,24 @@
 
         </div>
     }
+    else if (ViewData["IdentityPage"] is true)
+    {
+        <header class="auth-header">
+            <a asp-area="" asp-page="/Index" class="auth-brand" aria-label="Arrendaki - página inicial">
+                Arrendaki<span>.</span>
+            </a>
+            <a asp-area="" asp-page="/Index" class="auth-back-link">Voltar ao início</a>
+        </header>
+
+        <main role="main" id="conteudo-principal" class="auth-main">
+            @RenderBody()
+        </main>
+
+        <footer class="auth-footer">
+            <span>© @DateTime.Now.Year Arrendaki</span>
+            <a asp-area="" asp-page="/Privacy">Privacidade</a>
+        </footer>
+    }
     else
     {
         <!-- LAYOUT PÚBLICO ORIGINAL -->
@@ -206,6 +278,36 @@
                                 </a>
                             </li>
 
+                            @if (User.Identity?.IsAuthenticated == true)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link @(respostasDeVisitaPorLer > 0 ? "nav-notification-link" : "")"
+                                       asp-area="" asp-page="/Visitas/Index"
+                                       aria-label="Os meus pedidos@(respostasDeVisitaPorLer > 0 ? $", {respostasDeVisitaPorLer} respostas por ler" : "")">
+                                        Os meus pedidos
+                                        @if (respostasDeVisitaPorLer > 0)
+                                        {
+                                            <span class="nav-notification-badge" aria-hidden="true">@ContagemNotificacao(respostasDeVisitaPorLer)</span>
+                                        }
+                                    </a>
+                                </li>
+                            }
+
+                            @if (User.IsInRole("Proprietario") || User.IsInRole("SuperAdmin"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link @(pedidosRecebidosPorTratar > 0 ? "nav-notification-link" : "")"
+                                       asp-area="" asp-page="/Imoveis/Pedidos"
+                                       aria-label="Pedidos de visita@(pedidosRecebidosPorTratar > 0 ? $", {pedidosRecebidosPorTratar} por tratar" : "")">
+                                        Pedidos recebidos
+                                        @if (pedidosRecebidosPorTratar > 0)
+                                        {
+                                            <span class="nav-notification-badge" aria-hidden="true">@ContagemNotificacao(pedidosRecebidosPorTratar)</span>
+                                        }
+                                    </a>
+                                </li>
+                            }
+
                             @if (User.IsInRole("Proprietario") || User.IsInRole("SuperAdmin"))
                             {
                                 <li class="nav-item">
@@ -226,14 +328,8 @@
                             @if (User.IsInRole("SuperAdmin"))
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link" asp-area="" asp-page="/Admin/Subscricoes">
-                                        Subscrições
-                                    </a>
-                                </li>
-
-                                <li class="nav-item">
-                                    <a class="nav-link" asp-area="" asp-page="/Admin/Anuncios">
-                                        Moderação
+                                    <a class="nav-link" asp-area="" asp-page="/Admin/Index" aria-label="Abrir painel de administração">
+                                        Painel
                                     </a>
                                 </li>
                             }
@@ -290,6 +386,8 @@
             <div class="container footer-base">
                 <span>© @DateTime.Now.Year Arrendaki</span>
                 <span>Todos os direitos reservados.</span>
+                <a asp-page="/Termos">Termos de uso</a>
+                <a asp-page="/Privacidade">Privacidade e cookies</a>
             </div>
         </footer>
     }

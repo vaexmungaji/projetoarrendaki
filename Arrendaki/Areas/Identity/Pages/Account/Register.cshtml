@@ -1,0 +1,55 @@
+@page
+@model Arrendaki.Areas.Identity.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = "Criar conta";
+    ViewData["IdentityPage"] = true;
+}
+
+<section class="auth-layout">
+    <aside class="auth-visual">
+        <img src="~/img/Procurar.jpg" alt="Casa contemporânea rodeada por vegetação" />
+        <div class="auth-visual-shade"></div>
+        <div class="auth-visual-copy">
+            <span>ARRENDAKI · LUANDA</span>
+            <h1>Um espaço para a sua próxima etapa.</h1>
+            <p>Crie a sua conta para guardar o acesso à pesquisa e aos seus imóveis.</p>
+        </div>
+    </aside>
+    <div class="auth-content">
+        <div class="auth-form-panel">
+            <span class="auth-kicker">REGISTO</span>
+            <h2>Criar conta</h2>
+            <p class="auth-description">Use um endereço de e-mail válido para confirmar a sua conta.</p>
+
+            <form method="post" asp-route-returnUrl="@Model.ReturnUrl" class="auth-form">
+                <div asp-validation-summary="ModelOnly" class="auth-validation" role="alert"></div>
+                <div class="auth-field">
+                    <label asp-for="Input.Email">Endereço de e-mail</label>
+                    <input asp-for="Input.Email" class="form-control" autocomplete="email"
+                           inputmode="email" placeholder="nome@exemplo.com" />
+                    <span asp-validation-for="Input.Email" class="field-error"></span>
+                </div>
+                <div class="auth-field">
+                    <label asp-for="Input.Password">Palavra-passe</label>
+                    <input asp-for="Input.Password" class="form-control" autocomplete="new-password"
+                           placeholder="Pelo menos 8 caracteres" aria-describedby="password-hint" />
+                    <span asp-validation-for="Input.Password" class="field-error"></span>
+                    <small id="password-hint" class="auth-hint">Use maiúsculas, minúsculas, números e símbolos.</small>
+                </div>
+                <div class="auth-field">
+                    <label asp-for="Input.ConfirmPassword">Confirmar palavra-passe</label>
+                    <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password"
+                           placeholder="Repita a palavra-passe" />
+                    <span asp-validation-for="Input.ConfirmPassword" class="field-error"></span>
+                </div>
+                <button type="submit" class="btn btn-primary auth-submit">Criar conta</button>
+            </form>
+
+            <p class="auth-switch">Já tem conta? <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Iniciar sessão</a></p>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

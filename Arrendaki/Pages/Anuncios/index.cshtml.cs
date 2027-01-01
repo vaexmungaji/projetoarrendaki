@@ -12,21 +12,21 @@ public class IndexModel(ApplicationDbContext db) : PageModel
     public List<string> Municipios { get; private set; } = [];
     public List<string> Tipologias { get; private set; } = [];
 
+    [BindProperty(SupportsGet = true)] public string? Provincia { get; set; }
     [BindProperty(SupportsGet = true)] public string? Municipio { get; set; }
     [BindProperty(SupportsGet = true)] public string? Tipologia { get; set; }
     [BindProperty(SupportsGet = true)] public decimal? Maximo { get; set; }
 
     public async Task OnGetAsync()
     {
-        var limite = DateTime.UtcNow.AddDays(-5);   // mesma tolerância da subscrição
-
-        var consulta = db.Imoveis.Where(i => i.Publicado && !i.Bloqueado && db.Subscricoes.Any(s =>
-            s.UtilizadorId == i.ProprietarioId && s.Plano.PodePublicar && s.ValidaAte >= limite));
+        var consulta = db.Imoveis.Visiveis();
 
         // as opções são lidas antes de aplicar os filtros
         Municipios = await consulta.Select(i => i.Municipio).Distinct().OrderBy(m => m).ToListAsync();
         Tipologias = await consulta.Select(i => i.Tipologia).Distinct().OrderBy(t => t).ToListAsync();
 
+        if (!string.IsNullOrWhiteSpace(Provincia))
+            consulta = consulta.Where(i => i.Provincia == Provincia);
         if (!string.IsNullOrWhiteSpace(Municipio))
             consulta = consulta.Where(i => i.Municipio == Municipio);
         if (!string.IsNullOrWhiteSpace(Tipologia))
@@ -35,7 +35,8 @@ public class IndexModel(ApplicationDbContext db) : PageModel
             consulta = consulta.Where(i => i.PrecoMensal <= Maximo);
 
         Anuncios = await consulta
-            .OrderByDescending(i => i.Id)
+            .OrderByDescending(i => i.DestaqueAte > DateTime.UtcNow)
+            .ThenByDescending(i => i.Id)
             .Select(i => new Anuncio(i, db.Fotografias
                 .Where(f => f.ImovelId == i.Id)
                 .OrderBy(f => f.Id)
@@ -45,14 +46,15 @@ public class IndexModel(ApplicationDbContext db) : PageModel
     }
 
     public async Task<IActionResult> OnGetFiltrarAsync(
+        string? provincia,
         string? municipio,
         string? tipologia,
         decimal? maximo)
     {
-        var limite = DateTime.UtcNow.AddDays(-5);
-        var consulta = db.Imoveis.Where(i => i.Publicado && !i.Bloqueado && db.Subscricoes.Any(s =>
-            s.UtilizadorId == i.ProprietarioId && s.Plano.PodePublicar && s.ValidaAte >= limite));
+        var consulta = db.Imoveis.Visiveis();
 
+        if (!string.IsNullOrWhiteSpace(provincia))
+            consulta = consulta.Where(i => i.Provincia == provincia);
         if (!string.IsNullOrWhiteSpace(municipio))
             consulta = consulta.Where(i => i.Municipio == municipio);
         if (!string.IsNullOrWhiteSpace(tipologia))
@@ -61,7 +63,8 @@ public class IndexModel(ApplicationDbContext db) : PageModel
             consulta = consulta.Where(i => i.PrecoMensal <= maximo);
 
         var resultados = await consulta
-            .OrderByDescending(i => i.Id)
+            .OrderByDescending(i => i.DestaqueAte > DateTime.UtcNow)
+            .ThenByDescending(i => i.Id)
             .Select(i => new
             {
                 i.Id,

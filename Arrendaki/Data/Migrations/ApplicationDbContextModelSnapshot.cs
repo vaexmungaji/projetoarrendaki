@@ -59,6 +59,12 @@ namespace Arrendaki.Data.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("varchar(2000)");
 
+                    b.Property<DateTime?>("DestaqueAte")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Estado")
+                        .HasColumnType("int");
+
                     b.Property<string>("Municipio")
                         .IsRequired()
                         .HasMaxLength(80)
@@ -81,6 +87,9 @@ namespace Arrendaki.Data.Migrations
                     b.Property<bool>("Publicado")
                         .HasColumnType("tinyint(1)");
 
+                    b.Property<DateTime?>("PublicadoAte")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<string>("Tipologia")
                         .IsRequired()
                         .HasMaxLength(10)
@@ -98,6 +107,43 @@ namespace Arrendaki.Data.Migrations
                     b.ToTable("Imoveis");
                 });
 
+            modelBuilder.Entity("Arrendaki.Models.Pagamento", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("AprovadoEm")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Comprovativo")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("ImovelId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("MotivoRejeicao")
+                        .HasMaxLength(300)
+                        .HasColumnType("varchar(300)");
+
+                    b.Property<int>("Tipo")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Valor")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ImovelId");
+
+                    b.ToTable("Pagamentos");
+                });
+
             modelBuilder.Entity("Arrendaki.Models.PedidoVisita", b =>
                 {
                     b.Property<int>("Id")
@@ -109,6 +155,14 @@ namespace Arrendaki.Data.Migrations
 
                     b.Property<DateTime>("DataPreferida")
                         .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Estado")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasDefaultValue("Pendente");
 
                     b.Property<int>("ImovelId")
                         .HasColumnType("int");
@@ -122,14 +176,25 @@ namespace Arrendaki.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("varchar(100)");
 
+                    b.Property<bool>("RespostaVisualizada")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("tinyint(1)")
+                        .HasDefaultValue(false);
+
                     b.Property<string>("Telefone")
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("varchar(20)");
 
+                    b.Property<string>("UtilizadorId")
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ImovelId");
+
+                    b.HasIndex("UtilizadorId");
 
                     b.ToTable("PedidosVisita");
                 });
@@ -407,6 +472,17 @@ namespace Arrendaki.Data.Migrations
                 });
 
             modelBuilder.Entity("Arrendaki.Models.Fotografia", b =>
+                {
+                    b.HasOne("Arrendaki.Models.Imovel", "Imovel")
+                        .WithMany()
+                        .HasForeignKey("ImovelId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Imovel");
+                });
+
+            modelBuilder.Entity("Arrendaki.Models.Pagamento", b =>
                 {
                     b.HasOne("Arrendaki.Models.Imovel", "Imovel")
                         .WithMany()

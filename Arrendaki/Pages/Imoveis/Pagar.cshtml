@@ -1,0 +1,40 @@
+@page "{id:int}"
+@model Arrendaki.Pages.Imoveis.PagarModel
+@{
+    ViewData["Title"] = Model.Destaque ? "Destacar anúncio" : "Publicar anúncio";
+}
+<h1>@ViewData["Title"]: @Model.Imovel.Titulo</h1>
+@if (Model.Mensagem is not null)
+{
+    <div class="alert alert-warning">@Model.Mensagem</div>
+}
+
+@if (Model.Pendente)
+{
+    <p>Comprovativo recebido. O pagamento está em análise.</p>
+}
+else if (Model.PodePagar)
+{
+    @if (Model.Rejeicao is not null)
+    {
+        <p class="text-danger">Pagamento anterior rejeitado: @Model.Rejeicao</p>
+    }
+    <p>@(Model.Destaque ? "Destaque por 7 dias" : "Anúncio por 60 dias"): <strong>@Model.Valor.ToString("N0") Kz</strong>
+    </p>
+    @if (Model.Destaque)
+    {
+        <p>O destaque termina se o anúncio expirar ou for arrendado.</p>
+    }
+    <p>Transfira para o IBAN <strong>@Model.Iban</strong> e anexe o comprovativo.</p>
+    <p class="small text-muted">O Arrendaki apenas intermedeia. Não faz deslocações, visitas nem vistorias.</p>
+    <form method="post" enctype="multipart/form-data">
+        <input type="file" name="ficheiro" accept=".pdf,.jpg,.jpeg,.png" class="form-control mb-2" required />
+        <button class="btn btn-primary">Enviar comprovativo</button>
+    </form>
+}
+else
+{
+
+    <p>Este pagamento não está disponível para o anúncio neste momento.</p>
+}
+<a asp-page="Index">Voltar aos meus imóveis</a>

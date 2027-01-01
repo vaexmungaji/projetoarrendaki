@@ -77,6 +77,98 @@
         });
     }
 
+    document.querySelectorAll(".property-gallery").forEach(gallery => {
+        const links = Array.from(gallery.querySelectorAll("[data-gallery-image]"));
+        if (!links.length) return;
+
+        const dialog = document.createElement("dialog");
+        dialog.className = "property-gallery-dialog";
+        dialog.setAttribute("aria-label", "Galeria de fotografias do imóvel");
+
+        const closeButton = document.createElement("button");
+        closeButton.type = "button";
+        closeButton.className = "gallery-dialog-close";
+        closeButton.textContent = "Fechar";
+        closeButton.setAttribute("aria-label", "Fechar galeria");
+
+        const previousButton = document.createElement("button");
+        previousButton.type = "button";
+        previousButton.className = "gallery-dialog-previous";
+        previousButton.textContent = "Anterior";
+        previousButton.setAttribute("aria-label", "Fotografia anterior");
+
+        const nextButton = document.createElement("button");
+        nextButton.type = "button";
+        nextButton.className = "gallery-dialog-next";
+        nextButton.textContent = "Seguinte";
+        nextButton.setAttribute("aria-label", "Fotografia seguinte");
+
+        const image = document.createElement("img");
+        const caption = document.createElement("p");
+        caption.className = "gallery-dialog-caption";
+        dialog.append(closeButton, previousButton, image, nextButton, caption);
+        document.body.append(dialog);
+
+        let currentIndex = 0;
+        let activeLink = null;
+        let pointerStart = null;
+
+        const showImage = index => {
+            currentIndex = (index + links.length) % links.length;
+            const link = links[currentIndex];
+            const thumbnail = link.querySelector("img");
+            image.src = link.dataset.galleryImage;
+            image.alt = thumbnail ? thumbnail.alt : "";
+            caption.textContent = `${currentIndex + 1} / ${links.length}`;
+            previousButton.hidden = links.length < 2;
+            nextButton.hidden = links.length < 2;
+        };
+
+        links.forEach((link, index) => {
+            link.addEventListener("click", event => {
+                if (typeof dialog.showModal !== "function") return;
+                event.preventDefault();
+                activeLink = link;
+                showImage(index);
+                dialog.showModal();
+                closeButton.focus();
+            });
+        });
+
+        closeButton.addEventListener("click", () => dialog.close());
+        previousButton.addEventListener("click", () => showImage(currentIndex - 1));
+        nextButton.addEventListener("click", () => showImage(currentIndex + 1));
+        dialog.addEventListener("click", event => {
+            if (event.target === dialog) dialog.close();
+        });
+        dialog.addEventListener("keydown", event => {
+            if (event.key === "ArrowLeft" && links.length > 1) {
+                event.preventDefault();
+                showImage(currentIndex - 1);
+            } else if (event.key === "ArrowRight" && links.length > 1) {
+                event.preventDefault();
+                showImage(currentIndex + 1);
+            }
+        });
+        dialog.addEventListener("close", () => {
+            if (activeLink) activeLink.focus();
+        });
+        image.addEventListener("pointerdown", event => {
+            if (event.pointerType === "touch") {
+                pointerStart = { x: event.clientX, y: event.clientY };
+            }
+        });
+        image.addEventListener("pointerup", event => {
+            if (!pointerStart || links.length < 2) return;
+            const horizontal = event.clientX - pointerStart.x;
+            const vertical = event.clientY - pointerStart.y;
+            pointerStart = null;
+            if (Math.abs(horizontal) > 48 && Math.abs(horizontal) > Math.abs(vertical)) {
+                showImage(currentIndex + (horizontal < 0 ? 1 : -1));
+            }
+        });
+    });
+
     document.querySelectorAll("form[data-confirm]").forEach(form => {
         form.addEventListener("submit", event => {
             if (!window.confirm(form.dataset.confirm || "Confirma esta ação?")) {

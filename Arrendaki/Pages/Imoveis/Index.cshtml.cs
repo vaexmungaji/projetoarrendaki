@@ -2,7 +2,6 @@ using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using Arrendaki.Data;
 using Arrendaki.Models;
-using Arrendaki.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -10,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Arrendaki.Pages.Imoveis;
 
 [Authorize]
-public class IndexModel(ApplicationDbContext db, SubscricaoService subscricoes) : PageModel
+public class IndexModel(ApplicationDbContext db) : PageModel
 {
     public List<Imovel> Imoveis { get; private set; } = [];
     [TempData] public string? Mensagem { get; set; }
@@ -28,8 +27,28 @@ public class IndexModel(ApplicationDbContext db, SubscricaoService subscricoes) 
         [Required, MaxLength(2000)] public string Descricao { get; set; } = "";
     }
 
-    public async Task OnGetAsync() =>
+    public Dictionary<int, string> Rejeicoes { get; private set; } = [];
+
+    public async Task OnGetAsync()
+    {
+        // passa a "Expirado" o que já ultrapassou os 60 dias
+        await db.Imoveis
+            .Where(i => i.ProprietarioId == UserId && i.Estado == EstadoAnuncio.Publicado
+                        && i.PublicadoAte <= DateTime.UtcNow)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(i => i.Estado, EstadoAnuncio.Expirado)
+                .SetProperty(i => i.Publicado, false));
+
         Imoveis = await db.Imoveis.Where(i => i.ProprietarioId == UserId).ToListAsync();
+
+        var rejeitados = await db.Pagamentos
+            .Where(p => p.Imovel.ProprietarioId == UserId && p.MotivoRejeicao != null
+                        && p.Imovel.Estado == EstadoAnuncio.AguardaPagamento)
+            .OrderBy(p => p.Id)
+            .ToListAsync();
+
+        foreach (var p in rejeitados) Rejeicoes[p.ImovelId] = p.MotivoRejeicao!;
+    }
 
     public async Task<IActionResult> OnPostAsync()
     {
@@ -56,20 +75,10 @@ public class IndexModel(ApplicationDbContext db, SubscricaoService subscricoes) 
 
     public async Task<IActionResult> OnPostPublicarAsync(int id)
     {
-        var imovel = await db.Imoveis.FirstOrDefaultAsync(i => i.Id == id && i.ProprietarioId == UserId);
-        if (imovel is null) return NotFound();
-        if (imovel.Publicado) return RedirectToPage();
-        if (imovel.Bloqueado)
-        {
-            Mensagem = "Este anúncio foi bloqueado pela administração.";
-            return RedirectToPage();
-        }
-        Mensagem = await subscricoes.MotivoBloqueioAsync(UserId);
-        if (Mensagem is null)
-        {
-            imovel.Publicado = true;
-            await db.SaveChangesAsync();
-        }
+        await db.Imoveis
+            .Where(i => i.Id == id && i.ProprietarioId == UserId && !i.Bloqueado
+                && i.Estado == EstadoAnuncio.Publicado && i.PublicadoAte > DateTime.UtcNow)
+            .ExecuteUpdateAsync(s => s.SetProperty(i => i.Publicado, true));
         return RedirectToPage();
     }
 
@@ -86,6 +95,18 @@ public class IndexModel(ApplicationDbContext db, SubscricaoService subscricoes) 
         await db.Imoveis
             .Where(i => i.Id == id && i.ProprietarioId == UserId)
             .ExecuteDeleteAsync();
+        return RedirectToPage();
+    }
+    public async Task<IActionResult> OnPostArrendadoAsync(int id)
+    {
+        await db.Imoveis
+            .Where(i => i.Id == id && i.ProprietarioId == UserId
+                        && i.Estado == EstadoAnuncio.Publicado)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(i => i.Estado, EstadoAnuncio.Arrendado)
+                .SetProperty(i => i.Publicado, false)
+                .SetProperty(i => i.PublicadoAte, (DateTime?)null)
+                .SetProperty(i => i.DestaqueAte, (DateTime?)null));
         return RedirectToPage();
     }
 }

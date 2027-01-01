@@ -1,0 +1,77 @@
+@page
+@model Arrendaki.Pages.Visitas.IndexModel
+@using Arrendaki.Models
+@{
+    ViewData["Title"] = "Os meus pedidos de visita";
+}
+
+<section class="visitas-page">
+    <header class="visitas-page-heading">
+        <div>
+            <span class="sobretitulo">ÁREA DO UTILIZADOR</span>
+            <h1>Os meus pedidos de visita</h1>
+            <p>Acompanhe os pedidos enviados e a resposta dos proprietários.</p>
+        </div>
+        <a asp-page="/Anuncios/Index" class="btn btn-outline-primary">Explorar imóveis</a>
+    </header>
+
+    @if (Model.Pedidos.Count == 0)
+    {
+        <section class="visitas-empty" role="status">
+            <h2>Ainda não enviou pedidos</h2>
+            <p>Quando pedir uma visita, o imóvel e o estado do pedido aparecerão aqui.</p>
+            <a asp-page="/Anuncios/Index" class="btn btn-primary">Procurar imóveis</a>
+        </section>
+    }
+    else
+    {
+        <div class="visitas-list">
+            @foreach (var pedido in Model.Pedidos)
+            {
+                var estadoCss = pedido.Estado switch
+                {
+                    PedidoVisita.EstadoAceite => "estado-aceite",
+                    PedidoVisita.EstadoRejeitado => "estado-rejeitado",
+                    _ => "estado-pendente"
+                };
+
+                <article class="visita-request-card">
+                    <div class="visita-request-main">
+                        <div>
+                            <span class="visita-request-label">IMÓVEL</span>
+                            <h2>
+                                <a asp-page="/Anuncios/Detalhe" asp-route-id="@pedido.ImovelId">
+                                    @pedido.Imovel.Titulo
+                                </a>
+                            </h2>
+                            <p>@pedido.Imovel.Bairro, @pedido.Imovel.Municipio, @pedido.Imovel.Provincia</p>
+                        </div>
+                        <span class="pedido-estado @estadoCss">@pedido.Estado</span>
+                    </div>
+                    <dl class="visita-request-details">
+                        <div>
+                            <dt>Data solicitada</dt>
+                            <dd>@pedido.DataPreferida.ToString("dd/MM/yyyy")</dd>
+                        </div>
+                        <div>
+                            <dt>Pedido enviado</dt>
+                            <dd>@pedido.CriadoEm.ToLocalTime().ToString("dd/MM/yyyy")</dd>
+                        </div>
+                    </dl>
+                    @if (pedido.Estado == PedidoVisita.EstadoPendente)
+                    {
+                        <p class="visita-pending-note">O proprietário ainda não respondeu ao pedido.</p>
+                    }
+                    else if (pedido.Estado == PedidoVisita.EstadoAceite)
+                    {
+                        <p class="visita-accepted-note">O proprietário aceitou o pedido. Aguarde a confirmação dos detalhes da visita.</p>
+                    }
+                    else
+                    {
+                        <p class="visita-rejected-note">O proprietário não poderá receber esta visita na data solicitada.</p>
+                    }
+                </article>
+            }
+        </div>
+    }
+</section>

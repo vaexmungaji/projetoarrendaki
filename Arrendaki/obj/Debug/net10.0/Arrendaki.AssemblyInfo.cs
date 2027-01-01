@@ -15,7 +15,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Arrendaki")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ce231cd6b480aed3e38efb43d6dec3e2db5130c2")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ee12164d3fe6d41b6a4996025cae1abae711ef7e")]
 [assembly: System.Reflection.AssemblyProductAttribute("Arrendaki")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Arrendaki")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

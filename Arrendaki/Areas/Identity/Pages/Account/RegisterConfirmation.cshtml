@@ -1,0 +1,29 @@
+@page
+@model Arrendaki.Areas.Identity.Pages.Account.RegisterConfirmationModel
+@{
+    ViewData["Title"] = "Confirme o seu e-mail";
+    ViewData["IdentityPage"] = true;
+}
+
+<section class="auth-layout">
+    <aside class="auth-visual">
+        <img src="~/img/Procurar.jpg" alt="Casa contemporânea rodeada por vegetação" />
+        <div class="auth-visual-shade"></div>
+        <div class="auth-visual-copy">
+            <span>ARRENDAKI · LUANDA</span>
+            <h1>Confirme o seu endereço.</h1>
+            <p>Um passo necessário para proteger o acesso à sua conta.</p>
+        </div>
+    </aside>
+    <div class="auth-content">
+        <div class="auth-form-panel auth-message-panel" role="status">
+            <span class="auth-kicker">QUASE CONCLUÍDO</span>
+            <h2>Confirme o seu e-mail</h2>
+            <p class="auth-description">
+                Enviámos uma mensagem de confirmação para
+                <strong>@Model.Email</strong>. Abra a ligação nessa mensagem para ativar a conta.
+            </p>
+            <a asp-page="./Login" class="btn btn-primary auth-submit">Ir para iniciar sessão</a>
+        </div>
+    </div>
+</section>

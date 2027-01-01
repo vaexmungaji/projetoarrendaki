@@ -33,7 +33,10 @@ public class Imovel
     [MaxLength(80)] public string Bairro { get; set; } = "";
     [MaxLength(10)] public string Tipologia { get; set; } = "";   // T0, T1, T2...
     [MaxLength(2000)] public string Descricao { get; set; } = "";
-    
+    public EstadoAnuncio Estado { get; set; }
+    public DateTime? PublicadoAte { get; set; }
+    public DateTime? DestaqueAte { get; set; }
+
 }
 public class Fotografia
 {
@@ -44,12 +47,39 @@ public class Fotografia
 }
 public class PedidoVisita
 {
+    public const string EstadoPendente = "Pendente";
+    public const string EstadoAceite = "Aceite";
+    public const string EstadoRejeitado = "Rejeitado";
+
     public int Id { get; set; }
     public int ImovelId { get; set; }
     public Imovel Imovel { get; set; } = null!;
+    [MaxLength(255)] public string? UtilizadorId { get; set; }
     [MaxLength(100)] public string Nome { get; set; } = "";
     [MaxLength(20)] public string Telefone { get; set; } = "";
     [MaxLength(500)] public string? Mensagem { get; set; }
     public DateTime DataPreferida { get; set; }
     public DateTime CriadoEm { get; set; } = DateTime.UtcNow;
+    [MaxLength(20)] public string Estado { get; set; } = EstadoPendente;
+    public bool RespostaVisualizada { get; set; }
+}
+public enum EstadoAnuncio
+{
+    Rascunho, AguardaPagamento, EmAnalise, Publicado, Expirado, Arrendado
+}
+
+public enum TipoPagamento { Anuncio, Destaque }
+
+public class Pagamento
+{
+    public int Id { get; set; }
+    public int ImovelId { get; set; }
+    public Imovel Imovel { get; set; } = null!;
+    public TipoPagamento Tipo { get; set; }
+    [Microsoft.EntityFrameworkCore.Precision(12, 2)]
+    public decimal Valor { get; set; }
+    [MaxLength(100)] public string? Comprovativo { get; set; }
+    public DateTime CriadoEm { get; set; } = DateTime.UtcNow;
+    public DateTime? AprovadoEm { get; set; }
+    [MaxLength(300)] public string? MotivoRejeicao { get; set; }
 }

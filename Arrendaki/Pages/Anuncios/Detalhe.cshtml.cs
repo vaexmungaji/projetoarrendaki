@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Security.Claims;
 using Arrendaki.Data;
 using Arrendaki.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -10,6 +11,7 @@ public class DetalheModel(ApplicationDbContext db) : PageModel
 {
     public Imovel Imovel { get; private set; } = null!;
     public List<string> Fotos { get; private set; } = [];
+    public bool PodeSolicitar => User.Identity?.IsAuthenticated == true;
     [TempData] public string? Confirmacao { get; set; }
     [BindProperty] public NovoPedido Pedido { get; set; } = new();
 
@@ -30,6 +32,18 @@ public class DetalheModel(ApplicationDbContext db) : PageModel
     {
         if (!await CarregarAsync(id)) return NotFound();
 
+        if (User.Identity?.IsAuthenticated != true)
+        {
+            var returnUrl = Url.Page("/Anuncios/Detalhe", values: new { id });
+            return RedirectToPage("/Account/Register", new { area = "Identity", returnUrl });
+        }
+
+        if (!PodeSolicitar)
+        {
+            ModelState.AddModelError(string.Empty, "Inicie sessão para pedir uma visita.");
+            return Page();
+        }
+
         if (Pedido.DataPreferida < DateTime.Today)
             ModelState.AddModelError("Pedido.DataPreferida", "A data não pode estar no passado.");
         if (!ModelState.IsValid) return Page();
@@ -37,6 +51,7 @@ public class DetalheModel(ApplicationDbContext db) : PageModel
         db.PedidosVisita.Add(new PedidoVisita
         {
             ImovelId = id,
+            UtilizadorId = User.FindFirstValue(ClaimTypes.NameIdentifier),
             Nome = Pedido.Nome,
             Telefone = Pedido.Telefone,
             Mensagem = Pedido.Mensagem,
@@ -44,17 +59,14 @@ public class DetalheModel(ApplicationDbContext db) : PageModel
         });
         await db.SaveChangesAsync();
 
-        Confirmacao = "Pedido enviado. O proprietário irá contactá-lo.";
+        Confirmacao = "Pedido enviado. Pode acompanhar o estado nesta página de pedidos.";
         return RedirectToPage(new { id });
     }
 
     private async Task<bool> CarregarAsync(int id)
     {
-        var limite = DateTime.UtcNow.AddDays(-5);
-
-        var imovel = await db.Imoveis.FirstOrDefaultAsync(i =>
-            i.Id == id && i.Publicado && db.Subscricoes.Any(s =>
-                s.UtilizadorId == i.ProprietarioId && s.Plano.PodePublicar && s.ValidaAte >= limite));
+        var imovel = await db.Imoveis.Visiveis()
+            .FirstOrDefaultAsync(i => i.Id == id);
         if (imovel is null) return false;
 
         Imovel = imovel;

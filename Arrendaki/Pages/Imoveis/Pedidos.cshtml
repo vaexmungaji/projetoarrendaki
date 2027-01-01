@@ -1,5 +1,6 @@
 @page
 @model Arrendaki.Pages.Imoveis.PedidosModel
+@using Arrendaki.Models
 
 @{
     ViewData["Title"] = "Pedidos de visita";
@@ -31,6 +32,11 @@
             <strong>@Model.Pedidos.Count</strong>
         </div>
     </div>
+
+    @if (Model.Aviso is not null)
+    {
+        <div class="alert alert-info" role="status">@Model.Aviso</div>
+    }
 
     @if (Model.Pedidos.Count == 0)
     {
@@ -72,6 +78,15 @@
                             <span>IMÓVEL SOLICITADO</span>
                             <h3>@p.Imovel.Titulo</h3>
                         </div>
+                        @{
+                            var estadoCss = p.Estado switch
+                            {
+                                PedidoVisita.EstadoAceite => "estado-aceite",
+                                PedidoVisita.EstadoRejeitado => "estado-rejeitado",
+                                _ => "estado-pendente"
+                            };
+                        }
+                        <span class="pedido-estado @estadoCss">@p.Estado</span>
                     </div>
 
                     <div class="pedido-card-dados">
@@ -102,7 +117,7 @@
 
                     </div>
 
-                    @if (p.Mensagem is not null)
+                    @if (!string.IsNullOrWhiteSpace(p.Mensagem))
                     {
                         <div class="pedido-mensagem">
                             <span>
@@ -111,6 +126,36 @@
                             </span>
                             <p>@p.Mensagem</p>
                         </div>
+                    }
+
+                    @if (p.Estado == PedidoVisita.EstadoPendente)
+                    {
+                        <div class="pedido-acoes">
+                            <form method="post" asp-page-handler="Aceitar" asp-route-id="@p.Id">
+                                <button type="submit" class="btn btn-primary">
+                                    Aceitar visita
+                                </button>
+                            </form>
+                            <form method="post" asp-page-handler="Rejeitar" asp-route-id="@p.Id"
+                                  data-confirm="Rejeitar este pedido de visita?">
+                                <button type="submit" class="btn btn-outline-secondary">
+                                    Rejeitar
+                                </button>
+                            </form>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="pedido-decisao-nota">
+                            @if (p.Estado == PedidoVisita.EstadoAceite)
+                            {
+                                <span>Pedido aceite. Contacte o interessado para confirmar os detalhes.</span>
+                            }
+                            else
+                            {
+                                <span>Este pedido foi rejeitado.</span>
+                            }
+                        </p>
                     }
 
                 </article>

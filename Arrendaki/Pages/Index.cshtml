@@ -12,11 +12,22 @@
         <h1>Imóveis para arrendar em <span>Angola.</span></h1>
 
         <p class="capa-descricao">
-            Pesquise por município, tipologia e valor mensal. Consulte os anúncios
+            Pesquise por província, município, tipologia e valor mensal. Consulte os anúncios
             e envie pedidos de visita diretamente ao proprietário.
         </p>
 
         <form method="get" asp-page="/Anuncios/Index" class="pesquisa">
+
+            <div class="campo-pesquisa">
+                <label for="provincia">Província</label>
+                <select id="provincia" name="Provincia" class="form-select">
+                    <option value="">Todas as províncias</option>
+                    @foreach (var provincia in Arrendaki.Models.Opcoes.Provincias)
+                    {
+                        <option value="@provincia">@provincia</option>
+                    }
+                </select>
+            </div>
 
             <div class="campo-pesquisa">
                 <label for="municipio">Município</label>

@@ -1,13 +1,13 @@
-
 @page
 @model Arrendaki.Pages.Imoveis.IndexModel
+@using Arrendaki.Models
 
 @{
     ViewData["Title"] = "Meus imóveis";
 
     var total = Model.Imoveis.Count;
     var publicados = Model.Imoveis.Count(i => i.Publicado);
-    var rascunhos = total - publicados;
+    var rascunhos = Model.Imoveis.Count(i => i.Estado == EstadoAnuncio.Rascunho);
 }
 
 <section class="gestao-imoveis">
@@ -29,7 +29,6 @@
         </a>
     </header>
 
-    <!-- Mensagem do sistema -->
     @if (Model.Mensagem is not null)
     {
         <div class="alert alert-warning gestao-mensagem" role="alert">
@@ -40,11 +39,8 @@
 
     <!-- Indicadores -->
     <section class="gestao-indicadores">
-
         <div class="indicador-imovel">
-            <div class="indicador-icone indicador-total">
-                <i class="bi bi-buildings"></i>
-            </div>
+            <div class="indicador-icone indicador-total"><i class="bi bi-buildings"></i></div>
             <div>
                 <span>Total de imóveis</span>
                 <strong>@total</strong>
@@ -52,9 +48,7 @@
         </div>
 
         <div class="indicador-imovel">
-            <div class="indicador-icone indicador-publicado">
-                <i class="bi bi-check-circle"></i>
-            </div>
+            <div class="indicador-icone indicador-publicado"><i class="bi bi-check-circle"></i></div>
             <div>
                 <span>Publicados</span>
                 <strong>@publicados</strong>
@@ -62,15 +56,12 @@
         </div>
 
         <div class="indicador-imovel">
-            <div class="indicador-icone indicador-rascunho">
-                <i class="bi bi-file-earmark-text"></i>
-            </div>
+            <div class="indicador-icone indicador-rascunho"><i class="bi bi-file-earmark-text"></i></div>
             <div>
                 <span>Rascunhos</span>
                 <strong>@rascunhos</strong>
             </div>
         </div>
-
     </section>
 
     <!-- Criar imóvel -->
@@ -85,105 +76,63 @@
                     Poderá gerir os restantes detalhes posteriormente.
                 </p>
             </div>
-
-            <span class="criar-icone">
-                <i class="bi bi-house-add"></i>
-            </span>
+            <span class="criar-icone"><i class="bi bi-house-add"></i></span>
         </div>
 
         <form method="post">
-
-            <div asp-validation-summary="All"
-                 class="text-danger small mb-3">
-            </div>
+            <div asp-validation-summary="All" class="text-danger small mb-3"></div>
 
             <div class="row g-3">
-
                 <div class="col-12">
-                    <label asp-for="Novo.Titulo" class="form-label">
-                        Título do imóvel
-                    </label>
-                    <input asp-for="Novo.Titulo"
-                           class="form-control"
+                    <label asp-for="Novo.Titulo" class="form-label">Título do imóvel</label>
+                    <input asp-for="Novo.Titulo" class="form-control"
                            placeholder="Ex.: Apartamento T2 moderno em Talatona" />
-                    <span asp-validation-for="Novo.Titulo"
-                          class="text-danger small"></span>
+                    <span asp-validation-for="Novo.Titulo" class="text-danger small"></span>
                 </div>
 
                 <div class="col-md-6">
-                    <label asp-for="Novo.PrecoMensal" class="form-label">
-                        Renda mensal (Kz)
-                    </label>
-                    <input asp-for="Novo.PrecoMensal"
-                           type="number"
-                           min="1"
-                           step="1"
-                           class="form-control"
+                    <label asp-for="Novo.PrecoMensal" class="form-label">Renda mensal (Kz)</label>
+                    <input asp-for="Novo.PrecoMensal" type="number" min="1" step="1" class="form-control"
                            placeholder="Ex.: 150000" />
-                    <span asp-validation-for="Novo.PrecoMensal"
-                          class="text-danger small"></span>
+                    <span asp-validation-for="Novo.PrecoMensal" class="text-danger small"></span>
                 </div>
 
                 <div class="col-md-6">
-                    <label asp-for="Novo.Tipologia" class="form-label">
-                        Tipologia
-                    </label>
-                    <select asp-for="Novo.Tipologia"
-                            class="form-select"
-                            asp-items="@(new SelectList(Arrendaki.Models.Opcoes.Tipologias))">
+                    <label asp-for="Novo.Tipologia" class="form-label">Tipologia</label>
+                    <select asp-for="Novo.Tipologia" class="form-select"
+                            asp-items="@(new SelectList(Opcoes.Tipologias))">
                         <option value="">Escolha a tipologia</option>
                     </select>
-                    <span asp-validation-for="Novo.Tipologia"
-                          class="text-danger small"></span>
+                    <span asp-validation-for="Novo.Tipologia" class="text-danger small"></span>
                 </div>
 
                 <div class="col-md-6">
-                    <label asp-for="Novo.Provincia" class="form-label">
-                        Província
-                    </label>
-                    <select asp-for="Novo.Provincia"
-                            class="form-select"
-                            asp-items="@(new SelectList(Arrendaki.Models.Opcoes.Provincias))">
+                    <label asp-for="Novo.Provincia" class="form-label">Província</label>
+                    <select asp-for="Novo.Provincia" class="form-select"
+                            asp-items="@(new SelectList(Opcoes.Provincias))">
                         <option value="">Escolha a província</option>
                     </select>
-                    <span asp-validation-for="Novo.Provincia"
-                          class="text-danger small"></span>
+                    <span asp-validation-for="Novo.Provincia" class="text-danger small"></span>
                 </div>
 
                 <div class="col-md-6">
-                    <label asp-for="Novo.Municipio" class="form-label">
-                        Município
-                    </label>
-                    <input asp-for="Novo.Municipio"
-                           class="form-control"
-                           placeholder="Introduza o município" />
-                    <span asp-validation-for="Novo.Municipio"
-                          class="text-danger small"></span>
+                    <label asp-for="Novo.Municipio" class="form-label">Município</label>
+                    <input asp-for="Novo.Municipio" class="form-control" placeholder="Introduza o município" />
+                    <span asp-validation-for="Novo.Municipio" class="text-danger small"></span>
                 </div>
 
                 <div class="col-12">
-                    <label asp-for="Novo.Bairro" class="form-label">
-                        Bairro
-                    </label>
-                    <input asp-for="Novo.Bairro"
-                           class="form-control"
-                           placeholder="Introduza o bairro" />
-                    <span asp-validation-for="Novo.Bairro"
-                          class="text-danger small"></span>
+                    <label asp-for="Novo.Bairro" class="form-label">Bairro</label>
+                    <input asp-for="Novo.Bairro" class="form-control" placeholder="Introduza o bairro" />
+                    <span asp-validation-for="Novo.Bairro" class="text-danger small"></span>
                 </div>
 
                 <div class="col-12">
-                    <label asp-for="Novo.Descricao" class="form-label">
-                        Descrição do imóvel
-                    </label>
-                    <textarea asp-for="Novo.Descricao"
-                              class="form-control"
-                              rows="5"
+                    <label asp-for="Novo.Descricao" class="form-label">Descrição do imóvel</label>
+                    <textarea asp-for="Novo.Descricao" class="form-control" rows="5"
                               placeholder="Descreva as principais características do imóvel..."></textarea>
-                    <span asp-validation-for="Novo.Descricao"
-                          class="text-danger small"></span>
+                    <span asp-validation-for="Novo.Descricao" class="text-danger small"></span>
                 </div>
-
             </div>
 
             <div class="criar-imovel-rodape">
@@ -191,13 +140,11 @@
                     <i class="bi bi-info-circle me-1"></i>
                     O imóvel será guardado inicialmente como rascunho.
                 </p>
-
                 <button type="submit" class="btn btn-primary btn-guardar-imovel">
                     <i class="bi bi-plus-lg me-2"></i>
                     Guardar rascunho
                 </button>
             </div>
-
         </form>
     </section>
 
@@ -209,62 +156,54 @@
                 <h2>Os meus anúncios</h2>
                 <p>Consulte e faça a gestão dos seus imóveis.</p>
             </div>
-
             <span class="contador-gestao">@total @(total == 1 ? "imóvel" : "imóveis")</span>
         </div>
 
-        @if (Model.Imoveis.Count == 0)
+        @if (total == 0)
         {
             <div class="gestao-vazio">
-                <div class="gestao-vazio-icone">
-                    <i class="bi bi-houses"></i>
-                </div>
-
+                <div class="gestao-vazio-icone"><i class="bi bi-houses"></i></div>
                 <h3>Ainda não tem imóveis</h3>
-
-                <p>
-                    Os imóveis que adicionar aparecerão aqui.
-                    Comece por preencher o formulário acima.
-                </p>
+                <p>Os imóveis que adicionar aparecerão aqui. Comece por preencher o formulário acima.</p>
             </div>
         }
         else
         {
             <div class="imoveis-gestao-lista">
-
                 @foreach (var i in Model.Imoveis)
                 {
-                    <article class="imovel-gestao-card">
+                    var pago = i.Estado == EstadoAnuncio.Publicado && i.PublicadoAte > DateTime.UtcNow;
 
+                    var (classe, icone, texto) = i switch
+                    {
+                        { Bloqueado: true } => ("estado-bloqueado", "bi-lock-fill", "Bloqueado"),
+                        { Estado: EstadoAnuncio.AguardaPagamento } => ("estado-rascunho", "bi-wallet2", "Aguarda pagamento"),
+                        { Estado: EstadoAnuncio.EmAnalise } => ("estado-rascunho", "bi-hourglass-split", "Em análise"),
+                        { Estado: EstadoAnuncio.Publicado, Publicado: true } => ("estado-publicado", "bi-check-circle-fill",
+            $"Publicado até {i.PublicadoAte:dd/MM/yyyy}"),
+                        { Estado: EstadoAnuncio.Publicado } => ("estado-rascunho", "bi-eye-slash", "Oculto"),
+                        { Estado: EstadoAnuncio.Expirado } => ("estado-rascunho", "bi-clock-history", "Expirado"),
+                        { Estado: EstadoAnuncio.Arrendado } => ("estado-rascunho", "bi-key", "Arrendado"),
+                        _ => ("estado-rascunho", "bi-file-earmark", "Rascunho")
+                    };
+
+                    <article class="imovel-gestao-card">
                         <div class="imovel-gestao-info">
 
                             <div class="imovel-gestao-topo">
-
-                                <span class="estado-imovel @(i.Bloqueado ? "estado-bloqueado" : i.Publicado ? "estado-publicado" : "estado-rascunho")">
-                                    @if (i.Bloqueado)
-                                    {
-                                        <i class="bi bi-lock-fill"></i>
-                                        <span>Bloqueado</span>
-                                    }
-                                    else if (i.Publicado)
-                                    {
-                                        <i class="bi bi-check-circle-fill"></i>
-                                        <span>Publicado</span>
-                                    }
-                                    else
-                                    {
-                                        <i class="bi bi-file-earmark"></i>
-                                        <span>Rascunho</span>
-                                    }
+                                <span class="estado-imovel @classe">
+                                    <i class="bi @icone"></i>
+                                    <span>@texto</span>
                                 </span>
-
-                                <span class="imovel-gestao-id">
-                                    Imóvel #@i.Id
-                                </span>
-
+                                <span class="imovel-gestao-id">Imóvel #@i.Id</span>
                             </div>
 
                             <h3>@i.Titulo</h3>
+
+                            @if (Model.Rejeicoes.TryGetValue(i.Id, out var motivo))
+                            {
+                                <p class="text-danger">Pagamento rejeitado: @motivo</p>
+                            }
 
                             <p class="imovel-gestao-local">
                                 <i class="bi bi-geo-alt"></i>
@@ -272,88 +211,74 @@
                             </p>
 
                             <div class="imovel-gestao-detalhes">
-                                <span>
-                                    <i class="bi bi-house-door"></i>
-                                    @i.Tipologia
-                                </span>
-                                <span>
-                                    <i class="bi bi-cash"></i>
-                                    @i.PrecoMensal.ToString("N0") Kz/mês
-                                </span>
+                                <span><i class="bi bi-house-door"></i> @i.Tipologia</span>
+                                <span><i class="bi bi-cash"></i> @i.PrecoMensal.ToString("N0") Kz/mês</span>
                             </div>
 
                             @if (!string.IsNullOrWhiteSpace(i.Descricao))
                             {
-                                <p class="imovel-gestao-descricao">
-                                    @i.Descricao
-                                </p>
+                                <p class="imovel-gestao-descricao">@i.Descricao</p>
                             }
-
                         </div>
 
                         <div class="imovel-gestao-acoes">
 
-                            <a asp-page="Editar"
-                               asp-route-id="@i.Id"
-                               class="acao-imovel acao-editar">
-                                <i class="bi bi-pencil-square"></i>
-                                Editar
+                            <a asp-page="Editar" asp-route-id="@i.Id" class="acao-imovel acao-editar">
+                                <i class="bi bi-pencil-square"></i> Editar
                             </a>
 
-                            <a asp-page="Fotos"
-                               asp-route-id="@i.Id"
-                               class="acao-imovel acao-fotografias">
-                                <i class="bi bi-images"></i>
-                                Fotografias
+                            <a asp-page="Fotos" asp-route-id="@i.Id" class="acao-imovel acao-fotografias">
+                                <i class="bi bi-images"></i> Fotografias
                             </a>
 
                             @if (i.Publicado)
                             {
-                                <form method="post"
-                                      asp-page-handler="Despublicar"
-                                      asp-route-id="@i.Id">
-
-                                    <button type="submit"
-                                            class="acao-imovel acao-despublicar">
-                                        <i class="bi bi-eye-slash"></i>
-                                        Despublicar
+                                <form method="post" asp-page-handler="Despublicar" asp-route-id="@i.Id">
+                                    <button type="submit" class="acao-imovel acao-despublicar">
+                                        <i class="bi bi-eye-slash"></i> Despublicar
                                     </button>
                                 </form>
                             }
-                            else
+                            else if (!i.Bloqueado && pago)
                             {
-                                <form method="post"
-                                      asp-page-handler="Publicar"
-                                      asp-route-id="@i.Id">
-
-                                    <button type="submit"
-                                            class="acao-imovel acao-publicar">
-                                        <i class="bi bi-send"></i>
-                                        Publicar
+                                <form method="post" asp-page-handler="Publicar" asp-route-id="@i.Id">
+                                    <button type="submit" class="btn btn-outline-success btn-sm">Voltar a mostrar</button>
+                                </form>
+                            }
+                            else if (!i.Bloqueado && i.Estado is EstadoAnuncio.Rascunho
+                                     or EstadoAnuncio.AguardaPagamento or EstadoAnuncio.Expirado)
+                            {
+                                <a asp-page="Pagar" asp-route-id="@i.Id" class="btn btn-outline-success btn-sm">
+                                    @(i.Estado == EstadoAnuncio.Expirado ? "Renovar" : "Publicar")
+                                </a>
+                            }
+                            @if (i.Estado == EstadoAnuncio.Publicado)
+                            {
+                                <form method="post" asp-page-handler="Arrendado" asp-route-id="@i.Id"
+                                      data-confirm="Marcar como arrendado? O anúncio termina e o tempo pago não pode ser reutilizado.">
+                                    <button type="submit" class="acao-imovel">
+                                        <i class="bi bi-key"></i> Marcar como arrendado
                                     </button>
                                 </form>
                             }
 
-                            <form method="post"
-                                  asp-page-handler="Apagar"
-                                  asp-route-id="@i.Id"
-                                  data-confirm="Tem a certeza de que pretende apagar este imóvel? Esta ação não pode ser desfeita.">
+                            @if (pago && i.Publicado && !(i.DestaqueAte > DateTime.UtcNow))
+                            {
+                                <a asp-page="Pagar" asp-route-id="@i.Id" asp-route-tipo="Destaque" class="acao-imovel">
+                                    <i class="bi bi-star"></i> Destacar
+                                </a>
+                            }
 
-                                <button type="submit"
-                                        class="acao-imovel acao-apagar">
-                                    <i class="bi bi-trash3"></i>
-                                    Apagar
+                            <form method="post" asp-page-handler="Apagar" asp-route-id="@i.Id"
+                                  data-confirm="Tem a certeza de que pretende apagar este imóvel? Esta ação não pode ser desfeita.">
+                                <button type="submit" class="acao-imovel acao-apagar">
+                                    <i class="bi bi-trash3"></i> Apagar
                                 </button>
                             </form>
-
                         </div>
-
                     </article>
                 }
-
             </div>
         }
-
     </section>
-
 </section>

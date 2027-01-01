@@ -27,6 +27,7 @@ builder.Services.AddAuthorization(o =>
 {
     o.AddPolicy("SuperAdmin", p => p.RequireRole("SuperAdmin"));
     o.AddPolicy("Proprietario", p => p.RequireRole("Proprietario", "SuperAdmin"));
+    o.AddPolicy("Utilizador", p => p.RequireRole("Utilizador"));
 });
 
 builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
@@ -34,6 +35,7 @@ builder.Services.AddRazorPages(o =>
 {
     o.Conventions.AuthorizeFolder("/Admin", "SuperAdmin");
     o.Conventions.AuthorizeFolder("/Imoveis", "Proprietario");
+    o.Conventions.AuthorizeFolder("/Visitas");
 }).AddViewLocalization();
 
 builder.Services.AddScoped<SubscricaoService>();

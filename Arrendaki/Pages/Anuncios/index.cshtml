@@ -6,6 +6,7 @@
     ViewData["Title"] = "Imóveis para arrendar";
 
     var temFiltros =
+        !string.IsNullOrWhiteSpace(Model.Provincia) ||
         !string.IsNullOrWhiteSpace(Model.Municipio) ||
         !string.IsNullOrWhiteSpace(Model.Tipologia) ||
         Model.Maximo.HasValue;
@@ -40,7 +41,16 @@
         <form method="get" class="row g-3 align-items-end" data-live-filters
               data-filter-url="@Url.Page("/Anuncios/Index", "Filtrar")">
 
-            <div class="col-12 col-md-4">
+            <div class="col-12 col-md-3">
+                <label asp-for="Provincia" class="form-label">Província</label>
+                <select asp-for="Provincia"
+                        asp-items="@(new SelectList(Arrendaki.Models.Opcoes.Provincias))"
+                        class="form-select">
+                    <option value="">Todas as províncias</option>
+                </select>
+            </div>
+
+            <div class="col-12 col-md-3">
                 <label asp-for="Municipio" class="form-label">
                     Município
                 </label>
@@ -52,7 +62,7 @@
                 </select>
             </div>
 
-            <div class="col-12 col-md-3">
+            <div class="col-12 col-md-2">
                 <label asp-for="Tipologia" class="form-label">
                     Tipologia
                 </label>
@@ -64,7 +74,7 @@
                 </select>
             </div>
 
-            <div class="col-12 col-md-3">
+            <div class="col-12 col-md-2">
                 <label asp-for="Maximo" class="form-label">
                     Renda máxima
                 </label>
@@ -174,6 +184,11 @@
                                     <i class="bi bi-geo-alt me-1"></i>
                                     @a.Imovel.Bairro, @a.Imovel.Municipio
                                 </p>
+
+                                @if (a.Imovel.DestaqueAte > DateTime.UtcNow)
+                                {
+                                    <span class="etiqueta-destaque">Destaque</span>
+                                }
 
                                 <h3>
                                     <a asp-page="Detalhe"
