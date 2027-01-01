@@ -254,10 +254,42 @@
         </main>
 
         <footer class="footer">
-            <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <a class="footer-brand" asp-area="" asp-page="/Index">Arrendaki<span>.</span></a>
+            <div class="container footer-conteudo">
+                <div class="footer-marca">
+                    <a class="footer-brand" asp-area="" asp-page="/Index">Arrendaki<span>.</span></a>
+                    <p>Pesquisa e gestão de imóveis para arrendamento em Angola.</p>
+                </div>
+                <nav class="footer-coluna" aria-label="Navegação de imóveis">
+                    <h2>Imóveis</h2>
+                    <a asp-area="" asp-page="/Anuncios/Index">Explorar anúncios</a>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a asp-area="" asp-page="/Anunciar">Anunciar imóvel</a>
+                    }
+                    else
+                    {
+                        <a asp-area="Identity" asp-page="/Account/Register">Criar conta</a>
+                        <a asp-area="Identity" asp-page="/Account/Login">Iniciar sessão</a>
+                    }
+                </nav>
+                <nav class="footer-coluna" aria-label="Informações da plataforma">
+                    <h2>Informação</h2>
+                    <a asp-area="" asp-page="/Privacy">Privacidade</a>
+                    <a href="/#titulo-faq">Perguntas frequentes</a>
+                    @if (User.IsInRole("Proprietario") || User.IsInRole("SuperAdmin"))
+                    {
+                        <a asp-area="" asp-page="/Imoveis/Index">Meus imóveis</a>
+                    }
+                </nav>
+                <div class="footer-coluna footer-coluna-estado">
+                    <h2>Plataforma</h2>
+                    <span>Arrendamento de casas</span>
+                    <span>Luanda, Angola</span>
+                </div>
+            </div>
+            <div class="container footer-base">
                 <span>© @DateTime.Now.Year Arrendaki</span>
-                <a asp-area="" asp-page="/Privacy">Privacidade</a>
+                <span>Todos os direitos reservados.</span>
             </div>
         </footer>
     }

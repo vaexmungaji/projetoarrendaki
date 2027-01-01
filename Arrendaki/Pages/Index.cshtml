@@ -178,3 +178,100 @@
         <img src="~/img/Procurar.jpg" alt="Pessoa a utilizar um computador portátil" loading="lazy" />
     </div>
 </section>
+
+<section class="secao-tipologias" aria-labelledby="titulo-tipologias">
+    <div class="secao-cabecalho">
+        <div>
+            <span class="sobretitulo">TIPOLOGIAS DE IMÓVEL</span>
+            <h2 id="titulo-tipologias">Navegue por tipologia</h2>
+            <p>Comece a pesquisa por uma configuração adequada às suas necessidades.</p>
+        </div>
+        <a asp-page="/Anuncios/Index" class="link-ver-todos">
+            Ver todos os imóveis <span aria-hidden="true">→</span>
+        </a>
+    </div>
+
+    <div class="tipologias-grelha">
+        @foreach (var tipologia in Arrendaki.Models.Opcoes.Tipologias.Take(6))
+        {
+            <a asp-page="/Anuncios/Index"
+               asp-route-tipologia="@tipologia"
+               class="tipologia-card">
+                <span>@tipologia</span>
+                <strong>Ver imóveis</strong>
+            </a>
+        }
+    </div>
+</section>
+
+<section class="secao-recursos" aria-labelledby="titulo-recursos">
+    <div class="secao-cabecalho secao-cabecalho-centro">
+        <div>
+            <span class="sobretitulo">UTILIZAÇÃO DA PLATAFORMA</span>
+            <h2 id="titulo-recursos">Informação antes de avançar</h2>
+            <p>Consulte os dados publicados e confirme diretamente com o proprietário.</p>
+        </div>
+    </div>
+
+    <div class="recursos-grelha">
+        <article class="recurso-card">
+            <span class="recurso-numero">01</span>
+            <h3>Detalhes disponíveis</h3>
+            <p>Localização, tipologia, renda mensal, descrição e fotografias são apresentados na página de cada anúncio.</p>
+        </article>
+        <article class="recurso-card">
+            <span class="recurso-numero">02</span>
+            <h3>Pedido de visita</h3>
+            <p>Indique o nome, telefone, data preferida e uma mensagem para o proprietário receber o pedido.</p>
+        </article>
+        <article class="recurso-card">
+            <span class="recurso-numero">03</span>
+            <h3>Gestão do proprietário</h3>
+            <p>Proprietários podem editar dados, ordenar fotografias e consultar os pedidos recebidos para os seus imóveis.</p>
+        </article>
+    </div>
+</section>
+
+<section class="secao-faq" aria-labelledby="titulo-faq">
+    <div class="faq-introducao">
+        <span class="sobretitulo">PERGUNTAS FREQUENTES</span>
+        <h2 id="titulo-faq">Dúvidas sobre a plataforma</h2>
+        <p>Respostas objetivas sobre pesquisa, visitas e publicação de imóveis.</p>
+        <a asp-page="/Anuncios/Index" class="btn btn-primary">Procurar imóveis</a>
+    </div>
+
+    <div class="faq-lista">
+        <details>
+            <summary>Como encontro um imóvel disponível?</summary>
+            <p>Utilize os filtros por município, tipologia e renda máxima na página de anúncios. Pode limpar os filtros para voltar à lista completa.</p>
+        </details>
+        <details>
+            <summary>Como solicito uma visita?</summary>
+            <p>Abra o anúncio pretendido, preencha o formulário de visita e envie o pedido. Os dados serão associados ao imóvel selecionado.</p>
+        </details>
+        <details>
+            <summary>O Arrendaki confirma todos os imóveis?</summary>
+            <p>Nem todos os anúncios estão confirmados pela plataforma. Confirme a identidade do proprietário, o estado do imóvel e os termos diretamente antes de celebrar qualquer compromisso.</p>
+        </details>
+        <details>
+            <summary>Como publico o meu imóvel?</summary>
+            <p>Crie uma conta, ative o perfil de proprietário e complete as informações do imóvel. Fotografia e publicação dependem dos dados e da subscrição da conta.</p>
+        </details>
+        <details>
+            <summary>Posso editar ou remover um anúncio?</summary>
+            <p>Os proprietários podem aceder a “Meus imóveis” para editar os dados, gerir fotografias, publicar, despublicar ou apagar um anúncio.</p>
+        </details>
+        <details>
+            <summary>Quem recebe os pedidos de visita?</summary>
+            <p>Os pedidos são apresentados na área “Pedidos de visita” do proprietário associado ao imóvel.</p>
+        </details>
+    </div>
+</section>
+
+<section class="faixa-inicial" aria-labelledby="titulo-faixa-inicial">
+    <div>
+        <span class="sobretitulo">ARRANDAKI</span>
+        <h2 id="titulo-faixa-inicial">Comece a sua pesquisa por um anúncio disponível</h2>
+    </div>
+    <a asp-page="/Anuncios/Index" class="btn btn-faixa">Ver imóveis disponíveis</a>
+</section>
