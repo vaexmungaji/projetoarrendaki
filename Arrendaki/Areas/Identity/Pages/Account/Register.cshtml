@@ -42,6 +42,15 @@
                            placeholder="Repita a palavra-passe" />
                     <span asp-validation-for="Input.ConfirmPassword" class="field-error"></span>
                 </div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" asp-for="Input.AceitaTermos" />
+                    <label class="form-check-label" for="Input_AceitaTermos">
+                        Li e aceito os <a asp-area="" asp-page="/Termos" target="_blank" rel="noopener">Termos de Uso</a>
+                        e tomei conhecimento da
+                        <a asp-area="" asp-page="/Privacidade" target="_blank" rel="noopener">Política de Privacidade</a>.
+                    </label>
+                    <span asp-validation-for="Input.AceitaTermos" class="text-danger d-block"></span>
+                </div>
                 <button type="submit" class="btn btn-primary auth-submit">Criar conta</button>
             </form>
 

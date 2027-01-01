@@ -35,6 +35,9 @@ public class RegisterModel(
         [DataType(DataType.Password)]
         [Compare(nameof(Password), ErrorMessage = "As palavras-passe não coincidem.")]
         public string ConfirmPassword { get; set; } = "";
+
+        [Display(Name = "Aceito os termos")]
+        public bool AceitaTermos { get; set; }
     }
 
     public void OnGet() => ReturnUrl ??= Url.Content("~/");
@@ -42,6 +45,10 @@ public class RegisterModel(
     public async Task<IActionResult> OnPostAsync()
     {
         ReturnUrl ??= Url.Content("~/");
+        if (!Input.AceitaTermos)
+            ModelState.AddModelError("Input.AceitaTermos",
+                "Para criar a conta tem de aceitar os Termos de Uso.");
+
         if (!ModelState.IsValid)
             return Page();
 
@@ -50,6 +57,16 @@ public class RegisterModel(
         if (!result.Succeeded)
         {
             foreach (var error in result.Errors)
+                ModelState.AddModelError(string.Empty, TraduzirErro(error));
+            return Page();
+        }
+
+        var claimResult = await userManager.AddClaimAsync(user, new System.Security.Claims.Claim(
+            "TermosAceites", DateTime.UtcNow.ToString("O")));
+        if (!claimResult.Succeeded)
+        {
+            logger.LogError("Não foi possível guardar a aceitação dos termos para a conta {UserId}.", user.Id);
+            foreach (var error in claimResult.Errors)
                 ModelState.AddModelError(string.Empty, TraduzirErro(error));
             return Page();
         }

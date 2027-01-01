@@ -13,8 +13,6 @@
 
     var anunciosAtivo = adminPath.StartsWith("/Admin/Anuncios", StringComparison.OrdinalIgnoreCase);
 
-    var subscricoesAtivo = adminPath.StartsWith("/Admin/Subscricoes", StringComparison.OrdinalIgnoreCase);
-
     var pagamentosAtivo = adminPath.StartsWith("/Admin/Pagamentos", StringComparison.OrdinalIgnoreCase);
 
     var pedidosRecebidosPorTratar = 0;
@@ -60,29 +58,30 @@
 
     <link rel="stylesheet" href="~/Arrendaki.styles.css" asp-append-version="true" />
 </head>
-<div id="aviso-cookies" class="aviso-cookies" role="region" aria-label="Aviso de cookies" hidden>
-    <p>Usamos apenas cookies necessários ao funcionamento do site.
-        <a asp-page="/Privacidade">Saber mais</a>
-    </p>
-    <button type="button" class="btn btn-primary btn-sm">Entendi</button>
-</div>
-
-<script>
-    (() => {
-        const aviso = document.getElementById('aviso-cookies');
-        let visto = false;
-        try { visto = localStorage.getItem('aviso-cookies') === '1'; } catch { }
-        aviso.hidden = visto;
-
-        aviso.querySelector('button').addEventListener('click', () => {
-            aviso.hidden = true;
-            try { localStorage.setItem('aviso-cookies', '1'); } catch { }
-        });
-    })();
-</script>
 
 <body class="@(isAdminArea ? "admin-layout" : "site-layout")">
     <a class="skip-link" href="#conteudo-principal">Saltar para o conteúdo</a>
+
+    <div id="aviso-cookies" class="aviso-cookies" role="region" aria-label="Aviso de cookies" hidden>
+        <p>Usamos apenas cookies necessários ao funcionamento do site.
+            <a asp-page="/Privacidade">Saber mais</a>
+        </p>
+        <button type="button" class="btn btn-primary btn-sm">Entendi</button>
+    </div>
+
+    <script>
+        (() => {
+            const aviso = document.getElementById('aviso-cookies');
+            let visto = false;
+            try { visto = localStorage.getItem('aviso-cookies') === '1'; } catch { }
+            aviso.hidden = visto;
+
+            aviso.querySelector('button').addEventListener('click', () => {
+                aviso.hidden = true;
+                try { localStorage.setItem('aviso-cookies', '1'); } catch { }
+            });
+        })();
+    </script>
 
     @if (isAdminArea)
     {
@@ -124,13 +123,6 @@
 
                         <i class="bi bi-houses"></i>
                         <span>Moderação de anúncios</span>
-                    </a>
-
-                    <a asp-page="/Admin/Subscricoes" class="admin-nav-link @(subscricoesAtivo ? "active" : "")"
-                       aria-current="@(subscricoesAtivo ? "page" : null)">
-
-                        <i class="bi bi-credit-card"></i>
-                        <span>Subscrições</span>
                     </a>
 
                     <a asp-page="/Admin/Pagamentos" class="admin-nav-link @(pagamentosAtivo ? "active" : "")"
@@ -262,7 +254,7 @@
 
         <footer class="auth-footer">
             <span>© @DateTime.Now.Year Arrendaki</span>
-            <a asp-area="" asp-page="/Privacy">Privacidade</a>
+            <a asp-area="" asp-page="/Privacidade">Privacidade</a>
         </footer>
     }
     else
@@ -390,7 +382,7 @@
                 </nav>
                 <nav class="footer-coluna" aria-label="Informações da plataforma">
                     <h2>Informação</h2>
-                    <a asp-area="" asp-page="/Privacy">Privacidade</a>
+                    <a asp-area="" asp-page="/Privacidade">Privacidade</a>
                     <a href="/#titulo-faq">Perguntas frequentes</a>
                     @if (User.IsInRole("Proprietario") || User.IsInRole("SuperAdmin"))
                     {

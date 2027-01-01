@@ -53,7 +53,8 @@ public class PagarModel(ApplicationDbContext db, IWebHostEnvironment env, IConfi
 
         var ext = Path.GetExtension(ficheiro?.FileName ?? "").ToLowerInvariant();
         if (ficheiro is null || ficheiro.Length is 0 or > 5_000_000 ||
-            ext is not (".pdf" or ".jpg" or ".jpeg" or ".png"))
+            ext is not (".pdf" or ".jpg" or ".jpeg" or ".png")
+            || !await Arrendaki.Services.Ficheiros.ConteudoValidoAsync(ficheiro, ext))
         {
             Mensagem = "Envie um PDF, JPG ou PNG até 5 MB.";
             return RedirectToPage(new { id, Tipo });

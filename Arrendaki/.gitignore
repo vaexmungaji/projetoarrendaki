@@ -483,6 +483,9 @@ $RECYCLE.BIN/
 
 Privado/
 
+# Local database used during development; production uses MySQL.
+app.db
+
 Privado/
 
 Privado/

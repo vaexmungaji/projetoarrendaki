@@ -42,7 +42,8 @@ public class FotosModel(ApplicationDbContext db, IWebHostEnvironment env) : Page
         if (!await EMeuAsync(id)) return NotFound();
 
         var ext = Path.GetExtension(ficheiro?.FileName ?? "").ToLowerInvariant();
-        if (ficheiro is null || ficheiro.Length is 0 or > 5_000_000 || ext is not (".jpg" or ".jpeg" or ".png"))
+        if (ficheiro is null || ficheiro.Length is 0 or > 5_000_000 || ext is not (".jpg" or ".jpeg" or ".png")
+            || !await Arrendaki.Services.Ficheiros.ConteudoValidoAsync(ficheiro, ext))
             Mensagem = "Escolha uma imagem JPG ou PNG até 5 MB.";
         else if (await db.Fotografias.CountAsync(f => f.ImovelId == id) >= 10)
             Mensagem = "Máximo de 10 fotografias por imóvel.";

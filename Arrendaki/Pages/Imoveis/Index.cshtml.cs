@@ -39,7 +39,9 @@ public class IndexModel(ApplicationDbContext db) : PageModel
                 .SetProperty(i => i.Estado, EstadoAnuncio.Expirado)
                 .SetProperty(i => i.Publicado, false));
 
-        Imoveis = await db.Imoveis.Where(i => i.ProprietarioId == UserId).ToListAsync();
+        Imoveis = await db.Imoveis
+            .Where(i => i.ProprietarioId == UserId && i.Estado != EstadoAnuncio.Arquivado)
+            .ToListAsync();
 
         var rejeitados = await db.Pagamentos
             .Where(p => p.Imovel.ProprietarioId == UserId && p.MotivoRejeicao != null
@@ -92,9 +94,30 @@ public class IndexModel(ApplicationDbContext db) : PageModel
 
     public async Task<IActionResult> OnPostApagarAsync(int id)
     {
-        await db.Imoveis
-            .Where(i => i.Id == id && i.ProprietarioId == UserId)
-            .ExecuteDeleteAsync();
+        var imovel = await db.Imoveis.FirstOrDefaultAsync(i => i.Id == id && i.ProprietarioId == UserId);
+        if (imovel is null) return NotFound();
+
+        var pagamentos = db.Pagamentos.Where(p => p.ImovelId == id);
+
+        var pendente = imovel.Estado == EstadoAnuncio.EmAnalise || await pagamentos.AnyAsync(p =>
+            p.Tipo == TipoPagamento.Destaque && p.AprovadoEm == null && p.MotivoRejeicao == null);
+        if (pendente)
+        {
+            Mensagem = "Há um pagamento em análise. Aguarde a decisão antes de apagar o imóvel.";
+            return RedirectToPage();
+        }
+
+        if (await pagamentos.AnyAsync())
+        {
+            imovel.Estado = EstadoAnuncio.Arquivado;
+            imovel.Publicado = false;
+            imovel.DestaqueAte = null;
+        }
+        else
+        {
+            db.Imoveis.Remove(imovel);
+        }
+        await db.SaveChangesAsync();
         return RedirectToPage();
     }
     public async Task<IActionResult> OnPostArrendadoAsync(int id)

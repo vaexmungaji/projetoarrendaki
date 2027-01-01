@@ -65,7 +65,7 @@ public class PedidoVisita
 }
 public enum EstadoAnuncio
 {
-    Rascunho, AguardaPagamento, EmAnalise, Publicado, Expirado, Arrendado
+    Rascunho, AguardaPagamento, EmAnalise, Publicado, Expirado, Arrendado, Arquivado
 }
 
 public enum TipoPagamento { Anuncio, Destaque }
