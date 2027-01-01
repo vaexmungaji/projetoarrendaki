@@ -60,6 +60,26 @@
 
     <link rel="stylesheet" href="~/Arrendaki.styles.css" asp-append-version="true" />
 </head>
+<div id="aviso-cookies" class="aviso-cookies" role="region" aria-label="Aviso de cookies" hidden>
+    <p>Usamos apenas cookies necessários ao funcionamento do site.
+        <a asp-page="/Privacidade">Saber mais</a>
+    </p>
+    <button type="button" class="btn btn-primary btn-sm">Entendi</button>
+</div>
+
+<script>
+    (() => {
+        const aviso = document.getElementById('aviso-cookies');
+        let visto = false;
+        try { visto = localStorage.getItem('aviso-cookies') === '1'; } catch { }
+        aviso.hidden = visto;
+
+        aviso.querySelector('button').addEventListener('click', () => {
+            aviso.hidden = true;
+            try { localStorage.setItem('aviso-cookies', '1'); } catch { }
+        });
+    })();
+</script>
 
 <body class="@(isAdminArea ? "admin-layout" : "site-layout")">
     <a class="skip-link" href="#conteudo-principal">Saltar para o conteúdo</a>

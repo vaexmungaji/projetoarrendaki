@@ -6264,3 +6264,28 @@ h4,
     transition: none;
   }
 }
+.aviso-cookies {
+  position: fixed;
+  left: 1rem;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 1080;
+  max-width: 560px;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  background: #fff;
+  border: 1px solid #D9DCE2;
+  border-left: 4px solid #F2B632;
+  border-radius: 8px;
+  padding: 1rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .15);
+}
+
+.aviso-cookies[hidden] {
+  display: none;
+}
+
+.aviso-cookies p {
+  margin: 0;
+}
