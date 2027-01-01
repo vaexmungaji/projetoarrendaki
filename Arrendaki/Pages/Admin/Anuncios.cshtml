@@ -1,0 +1,58 @@
+@page
+@model Arrendaki.Pages.Admin.AnunciosModel
+@{
+    ViewData["Title"] = "Moderar anúncios";
+}
+<h1>Moderar anúncios</h1>
+
+<section class="admin-page">
+    <header class="admin-page-heading">
+        <div>
+            <span class="admin-page-kicker">ADMINISTRAÇÃO</span>
+            <h1>Moderação de anúncios</h1>
+            <p>Consulte os imóveis e altere a respetiva disponibilidade.</p>
+        </div>
+        <span class="admin-page-count">@Model.Imoveis.Count @(Model.Imoveis.Count == 1 ? "imóvel" : "imóveis")</span>
+    </header>
+
+    @if (Model.Imoveis.Count == 0)
+    {
+        <div class="admin-list-empty" role="status">
+            <h2>Sem imóveis para moderar</h2>
+            <p>Os imóveis registados na plataforma serão apresentados aqui.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive admin-table-wrap">
+            <table class="table align-middle">
+                <caption class="visually-hidden">Imóveis para moderação</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Título</th>
+                        <th scope="col">Município</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col"><span class="visually-hidden">Ações</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var i in Model.Imoveis)
+                    {
+                        <tr>
+                            <td>@i.Titulo</td>
+                            <td>@i.Municipio</td>
+                            <td>@(i.Bloqueado ? "Bloqueado" : i.Publicado ? "Publicado" : "Rascunho")</td>
+                            <td>
+                                <form method="post" asp-page-handler="Alternar" asp-route-id="@i.Id">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">
+                                        @(i.Bloqueado ? "Desbloquear" : "Bloquear")
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

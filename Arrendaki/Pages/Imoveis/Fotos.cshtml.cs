@@ -11,7 +11,7 @@ namespace Arrendaki.Pages.Imoveis;
 public class FotosModel(ApplicationDbContext db, IWebHostEnvironment env) : PageModel
 {
     public int Total => Fotos.Count;
-    public List<Imovel.Fotografia> Fotos { get; private set; } = [];
+    public List<Fotografia> Fotos { get; private set; } = [];
     [TempData] public string? Mensagem { get; set; }
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
@@ -54,7 +54,7 @@ public class FotosModel(ApplicationDbContext db, IWebHostEnvironment env) : Page
             await using (var destino = System.IO.File.Create(Path.Combine(pasta, nome)))
                 await ficheiro.CopyToAsync(destino);
 
-            db.Fotografias.Add(new Imovel.Fotografia { ImovelId = id, NomeFicheiro = nome });
+            db.Fotografias.Add(new Fotografia { ImovelId = id, NomeFicheiro = nome });
             await db.SaveChangesAsync();
             Mensagem = "Fotografia enviada.";
         }

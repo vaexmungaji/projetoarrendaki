@@ -1,0 +1,11 @@
+@page
+@{
+    ViewData["Title"] = "Acesso não autorizado";
+}
+
+<section class="identity-message error-page" role="alert">
+    <span class="error-code">Acesso não autorizado</span>
+    <h1>Não tem permissão para aceder a esta página</h1>
+    <p>Inicie sessão com uma conta autorizada ou regresse à página inicial.</p>
+    <a asp-area="" asp-page="/Index" class="btn btn-primary">Voltar ao início</a>
+</section>

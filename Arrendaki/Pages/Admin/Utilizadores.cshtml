@@ -1,0 +1,82 @@
+@page
+@model Arrendaki.Pages.Admin.UtilizadoresModel
+@{
+    ViewData["Title"] = "Utilizadores";
+}
+
+<section class="admin-page">
+    <header class="admin-page-heading">
+        <div>
+            <span class="admin-page-kicker">ADMINISTRAÇÃO</span>
+            <h1>Utilizadores</h1>
+            <p>Consulte as contas registadas e os respetivos perfis.</p>
+        </div>
+        <span class="admin-page-count">@Model.Utilizadores.Count @(Model.Utilizadores.Count == 1 ? "conta" : "contas")</span>
+    </header>
+
+    <form method="get" class="admin-search-form">
+        <label for="pesquisa-utilizadores">Pesquisar por e-mail</label>
+        <div class="admin-search-controls">
+            <input id="pesquisa-utilizadores" name="Pesquisa" value="@Model.Pesquisa"
+                   class="form-control" type="search" autocomplete="email" />
+            <button type="submit" class="btn btn-primary">Pesquisar</button>
+            @if (!string.IsNullOrWhiteSpace(Model.Pesquisa))
+            {
+                <a asp-page="/Admin/Utilizadores" class="btn btn-outline-secondary">Limpar</a>
+            }
+        </div>
+    </form>
+
+    @if (Model.Utilizadores.Count == 0)
+    {
+        <div class="admin-list-empty" role="status">
+            <h2>Nenhum utilizador encontrado</h2>
+            <p>
+                @if (string.IsNullOrWhiteSpace(Model.Pesquisa))
+                {
+                    <span>Ainda não existem contas registadas.</span>
+                }
+                else
+                {
+                    <span>Não há contas cujo e-mail corresponda à pesquisa.</span>
+                }
+            </p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive admin-table-wrap">
+            <table class="table align-middle">
+                <caption class="visually-hidden">Contas de utilizadores e respetivos perfis</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">E-mail</th>
+                        <th scope="col">Perfil</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var utilizador in Model.Utilizadores)
+                    {
+                        <tr>
+                            <td>@utilizador.Email</td>
+                            <td>
+                                @if (utilizador.SuperAdmin)
+                                {
+                                    <span>SuperAdmin</span>
+                                }
+                                else if (utilizador.Proprietario)
+                                {
+                                    <span>Proprietário</span>
+                                }
+                                else
+                                {
+                                    <span>Utilizador</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

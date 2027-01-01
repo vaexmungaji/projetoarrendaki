@@ -59,7 +59,11 @@ public class IndexModel(ApplicationDbContext db, SubscricaoService subscricoes) 
         var imovel = await db.Imoveis.FirstOrDefaultAsync(i => i.Id == id && i.ProprietarioId == UserId);
         if (imovel is null) return NotFound();
         if (imovel.Publicado) return RedirectToPage();
-
+        if (imovel.Bloqueado)
+        {
+            Mensagem = "Este anúncio foi bloqueado pela administração.";
+            return RedirectToPage();
+        }
         Mensagem = await subscricoes.MotivoBloqueioAsync(UserId);
         if (Mensagem is null)
         {

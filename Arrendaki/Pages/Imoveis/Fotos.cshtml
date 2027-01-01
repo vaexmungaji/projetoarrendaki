@@ -1,26 +1,157 @@
 @page "{id:int}"
 @model Arrendaki.Pages.Imoveis.FotosModel
+
 @{
     ViewData["Title"] = "Fotografias";
 }
-<h1>Fotografias (@Model.Total)</h1>
-@if (Model.Mensagem is not null)
-{
-    <div class="alert alert-info">@Model.Mensagem</div>
-}
 
-<form method="post" enctype="multipart/form-data">
-    <input type="file" name="ficheiro" accept=".jpg,.jpeg,.png" class="form-control mb-2" required />
-    <button class="btn btn-success">Enviar</button>
-    <a asp-page="Index" class="btn btn-link">Voltar</a>
-</form>
-<div class="d-flex flex-wrap gap-2 mt-3">
-    @foreach (var f in Model.Fotos)
+<section class="fotos-container">
+
+    <div class="fotos-cabecalho">
+        <div>
+            <span class="fotos-etiqueta">GESTÃO DE IMÓVEIS</span>
+            <h1>Fotografias</h1>
+            <p>
+                Organize as imagens do seu imóvel e mantenha o anúncio visualmente atrativo.
+            </p>
+        </div>
+
+        <a asp-page="Index" class="fotos-voltar">
+            <i class="bi bi-arrow-left"></i>
+            Meus imóveis
+        </a>
+    </div>
+
+    @if (Model.Mensagem is not null)
     {
-        <form method="post" asp-page-handler="Apagar" asp-route-fotoId="@f.Id" class="text-center">
-            <img src="~/uploads/@f.NomeFicheiro" alt="Fotografia do imóvel"
-                 style="width:220px;height:160px;object-fit:cover" class="rounded d-block mb-1" />
-            <button class="btn btn-outline-danger btn-sm">Remover</button>
-        </form>
+        <div class="alert alert-info fotos-alerta" role="alert">
+            <i class="bi bi-info-circle"></i>
+            @Model.Mensagem
+        </div>
     }
-</div>
+
+    <div class="fotos-resumo">
+        <div class="fotos-resumo-icon">
+            <i class="bi bi-images"></i>
+        </div>
+
+        <div class="fotos-resumo-texto">
+            <span>Fotografias adicionadas</span>
+            <strong>@Model.Total <small>/ 10</small></strong>
+        </div>
+
+        <div class="fotos-progresso">
+            <div class="fotos-progresso-fundo">
+                <div class="fotos-progresso-valor" style="width: @(Model.Total * 10)%"></div>
+            </div>
+            <span>@(10 - Model.Total) espaço(s) disponível(eis)</span>
+        </div>
+    </div>
+
+    <div class="fotos-upload-card">
+
+        <div class="fotos-upload-icon">
+            <i class="bi bi-cloud-arrow-up"></i>
+        </div>
+
+        <div class="fotos-upload-conteudo">
+            <h2>Adicionar fotografias</h2>
+            <p>
+                Envie imagens para apresentar melhor o seu imóvel aos interessados.
+            </p>
+
+            @if (Model.Total < 10)
+            {
+                <form method="post" enctype="multipart/form-data" class="fotos-form-upload">
+
+                    <div class="fotos-input-wrapper">
+                        <label for="ficheiro">
+                            <i class="bi bi-image"></i>
+                            Escolher fotografia
+                        </label>
+
+                        <input type="file" id="ficheiro" name="ficheiro" accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                               required />
+                    </div>
+
+                    <button type="submit" class="fotos-btn-enviar">
+                        <i class="bi bi-upload"></i>
+                        Enviar fotografia
+                    </button>
+
+                </form>
+
+                <small class="fotos-ajuda">
+                    Formatos permitidos: JPG, JPEG e PNG. Tamanho máximo: 5 MB por imagem.
+                </small>
+            }
+            else
+            {
+                <div class="fotos-limite">
+                    <i class="bi bi-check-circle"></i>
+                    Atingiu o limite de 10 fotografias deste imóvel.
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="fotos-galeria-cabecalho">
+        <div>
+            <h2>A sua galeria</h2>
+            <p>Fotografias atualmente associadas ao imóvel.</p>
+        </div>
+
+        <span>@Model.Total fotografia(s)</span>
+    </div>
+
+    @if (Model.Total == 0)
+    {
+        <div class="fotos-vazio">
+            <div class="fotos-vazio-icon">
+                <i class="bi bi-camera"></i>
+            </div>
+
+            <h3>Nenhuma fotografia adicionada</h3>
+
+            <p>
+                Este imóvel ainda não possui fotografias.
+                Utilize a área acima para começar a construir a sua galeria.
+            </p>
+        </div>
+    }
+    else
+    {
+        <div class="fotos-galeria">
+
+            @foreach (var f in Model.Fotos)
+            {
+                <article class="foto-item">
+
+                    <div class="foto-imagem">
+                        <img src="~/uploads/@f.NomeFicheiro" alt="Fotografia do imóvel" loading="lazy" />
+                    </div>
+
+                    <div class="foto-item-acoes">
+                        <span>
+                            <i class="bi bi-image"></i>
+                            Fotografia
+                        </span>
+
+                        <form method="post" asp-page-handler="Apagar" asp-route-fotoId="@f.Id"
+                              data-confirm="Tem a certeza de que pretende remover esta fotografia?">
+
+                            <button type="submit" class="fotos-btn-remover">
+                                <i class="bi bi-trash"></i>
+                                Remover
+                            </button>
+
+                        </form>
+                    </div>
+
+                </article>
+            }
+
+        </div>
+    }
+
+</section>

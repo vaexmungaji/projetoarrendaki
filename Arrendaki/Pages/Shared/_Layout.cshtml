@@ -1,53 +1,273 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@{
+    var isAdminArea =
+        User.IsInRole("SuperAdmin") &&
+        Context.Request.Path.StartsWithSegments("/Admin");
+
+    var adminPath = Context.Request.Path.Value ?? "";
+
+    var dashboardAtivo = adminPath.Equals("/Admin", StringComparison.OrdinalIgnoreCase)
+        || adminPath.Equals("/Admin/Index", StringComparison.OrdinalIgnoreCase);
+
+    var anunciosAtivo = adminPath.StartsWith("/Admin/Anuncios", StringComparison.OrdinalIgnoreCase);
+
+    var subscricoesAtivo = adminPath.StartsWith("/Admin/Subscricoes", StringComparison.OrdinalIgnoreCase);
+}
+
+<!DOCTYPE html>
+<html lang="pt-PT">
+
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
     <title>@ViewData["Title"] - Arrendaki</title>
+
+    <meta name="description"
+          content="Arrendaki - Encontre imóveis para arrendar ou divulgue o seu imóvel numa plataforma simples e organizada." />
+
     <script type="importmap"></script>
+
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
     <link rel="stylesheet" href="~/Arrendaki.styles.css" asp-append-version="true" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container">
-                <a class="navbar-brand" asp-area="" asp-page="/Index">Arrendaki</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                    <partial name="_LoginPartial" />
+
+<body class="@(isAdminArea ? "admin-layout" : "site-layout")">
+    <a class="skip-link" href="#conteudo-principal">Saltar para o conteúdo</a>
+
+    @if (isAdminArea)
+    {
+        <!-- Fundo para fechar a sidebar no telemóvel -->
+        <button type="button" class="admin-sidebar-backdrop" id="adminSidebarBackdrop"
+                aria-label="Fechar menu administrativo">
+        </button>
+
+        <!-- SIDEBAR -->
+        <aside class="admin-sidebar" id="adminSidebar">
+
+            <div class="admin-sidebar-brand">
+                <a asp-page="/Admin/Index" class="admin-logo">
+                    Arrendaki<span>.</span>
+                </a>
+
+                <div class="admin-brand-caption">
+                    PAINEL DE CONTROLO
                 </div>
             </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+
+            <div class="admin-sidebar-content">
+
+                <div class="admin-menu-label">
+                    MENU PRINCIPAL
+                </div>
+
+                <nav class="admin-navigation" aria-label="Navegação administrativa">
+
+                    <a asp-page="/Admin/Index" class="admin-nav-link @(dashboardAtivo ? "active" : "")"
+                       aria-current="@(dashboardAtivo ? "page" : null)">
+
+                        <i class="bi bi-grid-1x2"></i>
+                        <span>Dashboard</span>
+                    </a>
+
+                    <a asp-page="/Admin/Anuncios" class="admin-nav-link @(anunciosAtivo ? "active" : "")"
+                       aria-current="@(anunciosAtivo ? "page" : null)">
+
+                        <i class="bi bi-houses"></i>
+                        <span>Moderação de anúncios</span>
+                    </a>
+
+                    <a asp-page="/Admin/Subscricoes" class="admin-nav-link @(subscricoesAtivo ? "active" : "")"
+                       aria-current="@(subscricoesAtivo ? "page" : null)">
+
+                        <i class="bi bi-credit-card"></i>
+                        <span>Subscrições</span>
+                    </a>
+
+                    <a asp-page="/Admin/Utilizadores" class="admin-nav-link @(adminPath.StartsWith("/Admin/Utilizadores", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
+                       aria-current="@(adminPath.StartsWith("/Admin/Utilizadores", StringComparison.OrdinalIgnoreCase) ? "page" : null)">
+                        <i class="bi bi-people" aria-hidden="true"></i>
+                        <span>Utilizadores</span>
+                    </a>
+
+                </nav>
+
+                <div class="admin-sidebar-divider"></div>
+
+                <div class="admin-menu-label">
+                    PLATAFORMA
+                </div>
+
+                <a asp-page="/Index" class="admin-nav-link">
+                    <i class="bi bi-globe2"></i>
+                    <span>Visitar o site</span>
+                    <i class="bi bi-arrow-up-right admin-external-icon"></i>
+                </a>
+
+            </div>
+
+            <div class="admin-sidebar-bottom">
+
+                <div class="admin-sidebar-status">
+                    <span class="admin-status-indicator"></span>
+                    <span>Área administrativa</span>
+                </div>
+
+                <div class="admin-sidebar-footer">
+                    <span>Arrendaki</span>
+                    <small>Gestão da plataforma</small>
+                </div>
+
+            </div>
+
+        </aside>
+
+        <!-- ÁREA PRINCIPAL -->
+        <div class="admin-workspace">
+
+            <header class="admin-topbar">
+
+                <div class="admin-topbar-left">
+
+                    <button type="button" class="admin-menu-toggle" id="adminMenuToggle"
+                            aria-label="Recolher menu administrativo" aria-controls="adminSidebar" aria-expanded="true">
+
+                        <i class="bi bi-list"></i>
+                    </button>
+
+                    <div class="admin-breadcrumb">
+                        <span>Arrendaki</span>
+                        <i class="bi bi-chevron-right"></i>
+                        <strong>Administração</strong>
+                    </div>
+
+                </div>
+
+                <div class="admin-topbar-right">
+
+                    <div class="admin-topbar-date">
+                        <i class="bi bi-calendar3"></i>
+                        <span>@DateTime.Now.ToString("dd/MM/yyyy")</span>
+                    </div>
+
+                    <div class="admin-account">
+                        <partial name="_LoginPartial" />
+                    </div>
+
+                </div>
+
+            </header>
+
+            <main role="main" id="conteudo-principal" class="admin-main">
+                @RenderBody()
+            </main>
+
+            <footer class="admin-footer">
+                <span>© @DateTime.Now.Year Arrendaki.</span>
+                <span>Todos os direitos reservados.</span>
+            </footer>
+
+        </div>
+    }
+    else
+    {
+        <!-- LAYOUT PÚBLICO ORIGINAL -->
+        <header class="site-header">
+            <nav class="navbar navbar-expand-lg navbar-dark" aria-label="Navegação principal">
+                <div class="container">
+
+                    <a class="navbar-brand" asp-area="" asp-page="/Index">
+                        Arrendaki<span style="color: #F2B632;">.</span>
+                    </a>
+
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
+                            aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menu de navegação">
+
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+
+                    <div class="collapse navbar-collapse" id="menuPrincipal">
+
+                        <ul class="navbar-nav me-auto">
+
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-page="/Index">
+                                    Início
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-page="/Anuncios/Index">
+                                    Explorar imóveis
+                                </a>
+                            </li>
+
+                            @if (User.IsInRole("Proprietario") || User.IsInRole("SuperAdmin"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-page="/Imoveis/Index">
+                                        Meus imóveis
+                                    </a>
+                                </li>
+                            }
+                            else
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-page="/Anunciar">
+                                        Anunciar imóvel
+                                    </a>
+                                </li>
+                            }
+
+                            @if (User.IsInRole("SuperAdmin"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-page="/Admin/Subscricoes">
+                                        Subscrições
+                                    </a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-page="/Admin/Anuncios">
+                                        Moderação
+                                    </a>
+                                </li>
+                            }
+
+                        </ul>
+
+                        <div class="navbar-conta">
+                            <partial name="_LoginPartial" />
+                        </div>
+
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <main role="main" id="conteudo-principal" class="container pb-4">
             @RenderBody()
         </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - Arrendaki - <a asp-area="" asp-page="/Privacy">Privacy</a>
-        </div>
-    </footer>
+        <footer class="footer">
+            <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <a class="footer-brand" asp-area="" asp-page="/Index">Arrendaki<span>.</span></a>
+                <span>© @DateTime.Now.Year Arrendaki</span>
+                <a asp-area="" asp-page="/Privacy">Privacidade</a>
+            </div>
+        </footer>
+    }
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
 
     @await RenderSectionAsync("Scripts", required: false)
+
 </body>
+
 </html>

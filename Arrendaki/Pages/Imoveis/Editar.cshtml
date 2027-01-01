@@ -1,26 +1,136 @@
 @page "{id:int}"
 @model Arrendaki.Pages.Imoveis.EditarModel
+
 @{
     ViewData["Title"] = "Editar imóvel";
 }
-<h1>Editar imóvel</h1>
 
-<form method="post">
-    <div asp-validation-summary="All" class="text-danger"></div>
-    <label asp-for="Dados.Titulo">Título</label>
-    <input asp-for="Dados.Titulo" class="form-control mb-2" />
-    <label asp-for="Dados.PrecoMensal">Renda mensal (Kz)</label>
-    <input asp-for="Dados.PrecoMensal" type="number" min="1" step="any" class="form-control mb-2" />
-    <label asp-for="Dados.Provincia">Província</label>
-    <input asp-for="Dados.Provincia" class="form-control mb-2" />
-    <label asp-for="Dados.Municipio">Município</label>
-    <input asp-for="Dados.Municipio" class="form-control mb-2" />
-    <label asp-for="Dados.Bairro">Bairro</label>
-    <input asp-for="Dados.Bairro" class="form-control mb-2" />
-    <label asp-for="Dados.Tipologia">Tipologia</label>
-    <input asp-for="Dados.Tipologia" class="form-control mb-2" />
-    <label asp-for="Dados.Descricao">Descrição</label>
-    <textarea asp-for="Dados.Descricao" class="form-control mb-2"></textarea>
-    <button class="btn btn-success">Guardar alterações</button>
-    <a asp-page="Index" class="btn btn-link">Cancelar</a>
-</form>
+<section class="editar-imovel-container">
+
+    <div class="editar-imovel-cabecalho">
+        <div>
+            <span class="editar-etiqueta">GESTÃO DE IMÓVEIS</span>
+            <h1>Editar imóvel</h1>
+            <p>
+                Atualize as informações do seu imóvel para manter o anúncio correto e atualizado.
+            </p>
+        </div>
+
+        <a asp-page="Index" class="editar-voltar">
+            <i class="bi bi-arrow-left"></i>
+            Meus imóveis
+        </a>
+    </div>
+
+    <div class="editar-imovel-card">
+
+        <div class="editar-card-titulo">
+            <div class="editar-card-icon">
+                <i class="bi bi-house-gear"></i>
+            </div>
+
+            <div>
+                <h2>Informações do imóvel</h2>
+                <p>Altere os campos que pretende atualizar.</p>
+            </div>
+        </div>
+
+        <form method="post">
+
+            <div asp-validation-summary="All" class="alert alert-danger validation-summary" role="alert"></div>
+
+            <div class="editar-form-seccao">
+                <h3>
+                    <i class="bi bi-card-text"></i>
+                    Dados principais
+                </h3>
+
+                <div class="editar-campo">
+                    <label asp-for="Dados.Titulo">Título do anúncio</label>
+                    <input asp-for="Dados.Titulo" class="form-control"
+                           placeholder="Ex.: Apartamento T3 no centro de Luanda" />
+                    <span asp-validation-for="Dados.Titulo" class="text-danger"></span>
+                </div>
+
+                <div class="editar-campo">
+                    <label asp-for="Dados.PrecoMensal">Renda mensal (Kz)</label>
+                    <div class="editar-input-icon">
+                        <i class="bi bi-cash-stack"></i>
+                        <input asp-for="Dados.PrecoMensal" type="number" min="1" step="any" class="form-control"
+                               placeholder="Ex.: 250000" />
+                    </div>
+                    <span asp-validation-for="Dados.PrecoMensal" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="editar-form-seccao">
+                <h3>
+                    <i class="bi bi-geo-alt"></i>
+                    Localização
+                </h3>
+
+                <div class="editar-form-grid">
+
+                    <div class="editar-campo">
+                        <label asp-for="Dados.Provincia">Província</label>
+                        <select asp-for="Dados.Provincia" class="form-select"
+                                asp-items="@(new SelectList(Arrendaki.Models.Opcoes.Provincias))">
+                            <option value="">Escolha a província</option>
+                        </select>
+                        <span asp-validation-for="Dados.Provincia" class="text-danger"></span>
+                    </div>
+
+                    <div class="editar-campo">
+                        <label asp-for="Dados.Municipio">Município</label>
+                        <input asp-for="Dados.Municipio" class="form-control" placeholder="Indique o município" />
+                        <span asp-validation-for="Dados.Municipio" class="text-danger"></span>
+                    </div>
+
+                    <div class="editar-campo">
+                        <label asp-for="Dados.Bairro">Bairro</label>
+                        <input asp-for="Dados.Bairro" class="form-control" placeholder="Indique o bairro" />
+                        <span asp-validation-for="Dados.Bairro" class="text-danger"></span>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="editar-form-seccao">
+                <h3>
+                    <i class="bi bi-buildings"></i>
+                    Características
+                </h3>
+
+                <div class="editar-campo">
+                    <label asp-for="Dados.Tipologia">Tipologia</label>
+                    <select asp-for="Dados.Tipologia" class="form-select"
+                            asp-items="@(new SelectList(Arrendaki.Models.Opcoes.Tipologias))">
+                        <option value="">Escolha a tipologia</option>
+                    </select>
+                    <span asp-validation-for="Dados.Tipologia" class="text-danger"></span>
+                </div>
+
+                <div class="editar-campo">
+                    <label asp-for="Dados.Descricao">Descrição do imóvel</label>
+                    <textarea asp-for="Dados.Descricao" class="form-control editar-descricao" rows="6"
+                              placeholder="Descreva o imóvel, as suas características e outras informações importantes..."></textarea>
+                    <span asp-validation-for="Dados.Descricao" class="text-danger"></span>
+                    <small>Apresente as informações mais importantes para os interessados.</small>
+                </div>
+            </div>
+
+            <div class="editar-acoes">
+                <a asp-page="Index" class="editar-btn-cancelar">
+                    Cancelar
+                </a>
+
+                <button type="submit" class="editar-btn-guardar">
+                    <i class="bi bi-check2-circle"></i>
+                    Guardar alterações
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+</section>

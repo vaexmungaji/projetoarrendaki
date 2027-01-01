@@ -1,0 +1,254 @@
+
+@page "{id:int}"
+@model Arrendaki.Pages.Anuncios.DetalheModel
+
+@{
+    ViewData["Title"] = Model.Imovel.Titulo;
+}
+
+<section class="detalhe-imovel">
+
+    <!-- Navegação -->
+    <a asp-page="Index" class="voltar-anuncios">
+        <i class="bi bi-arrow-left"></i>
+        Voltar aos anúncios
+    </a>
+
+    <!-- Cabeçalho -->
+    <header class="detalhe-cabecalho">
+
+        <div class="detalhe-cabecalho-texto">
+            <span class="detalhe-categoria">IMÓVEL PARA ARRENDAMENTO</span>
+
+            <h1>@Model.Imovel.Titulo</h1>
+
+            <p class="detalhe-localizacao">
+                <i class="bi bi-geo-alt"></i>
+                @Model.Imovel.Bairro, @Model.Imovel.Municipio,
+                @Model.Imovel.Provincia
+            </p>
+        </div>
+
+        <div class="detalhe-preco">
+            <span>Renda mensal</span>
+            <strong>@Model.Imovel.PrecoMensal.ToString("N0") Kz</strong>
+            <small>por mês</small>
+        </div>
+
+    </header>
+
+    <!-- Características -->
+    <div class="detalhe-caracteristicas">
+        <div class="caracteristica">
+            <i class="bi bi-house-door"></i>
+            <div>
+                <small>Tipologia</small>
+                <strong>@Model.Imovel.Tipologia</strong>
+            </div>
+        </div>
+
+        <div class="caracteristica">
+            <i class="bi bi-geo-alt"></i>
+            <div>
+                <small>Município</small>
+                <strong>@Model.Imovel.Municipio</strong>
+            </div>
+        </div>
+
+        <div class="caracteristica">
+            <i class="bi bi-shield-exclamation"></i>
+            <div>
+                <small>Verificação</small>
+                <strong>Não verificada</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Galeria -->
+    <section class="detalhe-secao">
+        <div class="detalhe-titulo-secao">
+            <h2>Fotografias do imóvel</h2>
+            <span>@Model.Fotos.Count @(Model.Fotos.Count == 1 ? "fotografia" : "fotografias")</span>
+        </div>
+
+        @if (Model.Fotos.Count > 0)
+        {
+            <div class="detalhe-galeria">
+
+                @foreach (var foto in Model.Fotos)
+                {
+                    <a href="~/uploads/@foto"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="detalhe-foto"
+                       data-gallery-image
+                       data-gallery-alt="Fotografia do imóvel: @Model.Imovel.Titulo"
+                       aria-label="Abrir fotografia do imóvel numa nova página">
+
+                        <img src="~/uploads/@foto"
+                             alt="Fotografia do imóvel: @Model.Imovel.Titulo"
+                             loading="lazy" />
+
+                        <span class="foto-ampliar">
+                            <i class="bi bi-arrows-fullscreen"></i>
+                        </span>
+                    </a>
+                }
+
+            </div>
+        }
+        else
+        {
+            <div class="detalhe-sem-fotos">
+                <i class="bi bi-image"></i>
+                <p>Este imóvel ainda não possui fotografias.</p>
+            </div>
+        }
+    </section>
+
+    <!-- Conteúdo e pedido de visita -->
+    <div class="detalhe-layout">
+
+        <div class="detalhe-conteudo">
+
+            <section class="detalhe-descricao">
+                <h2>Sobre este imóvel</h2>
+
+                @if (!string.IsNullOrWhiteSpace(Model.Imovel.Descricao))
+                {
+                    <p>@Model.Imovel.Descricao</p>
+                }
+                else
+                {
+                    <p class="descricao-vazia">
+                        Não foi adicionada uma descrição para este imóvel.
+                    </p>
+                }
+            </section>
+
+            <div class="detalhe-aviso">
+                <i class="bi bi-info-circle"></i>
+
+                <div>
+                    <strong>Informação importante</strong>
+                    <p>
+                        Esta propriedade ainda não foi verificada pelo Arrendaki.
+                        Recomendamos que confirme as informações do imóvel
+                        diretamente com o proprietário antes de qualquer compromisso.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Formulário -->
+        <aside class="pedido-visita" id="pedir-visita">
+
+            <div class="pedido-cabecalho">
+                <span class="pedido-icone">
+                    <i class="bi bi-calendar-check"></i>
+                </span>
+
+                <h2>Gostou deste imóvel?</h2>
+
+                <p>
+                    Solicite uma visita e o proprietário poderá entrar
+                    em contacto consigo.
+                </p>
+            </div>
+
+            @if (Model.Confirmacao is not null)
+            {
+                <div class="alert alert-success" data-auto-dismiss>
+                    <i class="bi bi-check-circle me-2"></i>
+                    @Model.Confirmacao
+                </div>
+            }
+
+            <form method="post">
+
+                <div asp-validation-summary="All"
+                     class="text-danger small mb-3">
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Pedido.Nome" class="form-label">
+                        Nome completo
+                    </label>
+
+                    <input asp-for="Pedido.Nome"
+                           class="form-control"
+                           placeholder="Introduza o seu nome" />
+
+                    <span asp-validation-for="Pedido.Nome"
+                          class="text-danger small">
+                    </span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Pedido.Telefone" class="form-label">
+                        Número de telefone
+                    </label>
+
+                    <input asp-for="Pedido.Telefone"
+                           type="tel"
+                           class="form-control"
+                           placeholder="Ex.: 923 000 000" />
+
+                    <span asp-validation-for="Pedido.Telefone"
+                          class="text-danger small">
+                    </span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Pedido.DataPreferida" class="form-label">
+                        Data preferida para a visita
+                    </label>
+
+                    <input asp-for="Pedido.DataPreferida"
+                           type="date"
+                           class="form-control"
+                           min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+
+                    <span asp-validation-for="Pedido.DataPreferida"
+                          class="text-danger small">
+                    </span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Pedido.Mensagem" class="form-label">
+                        Mensagem <span class="campo-opcional">(opcional)</span>
+                    </label>
+
+                    <textarea asp-for="Pedido.Mensagem"
+                              class="form-control"
+                              rows="4"
+                              placeholder="Escreva uma mensagem ao proprietário...">
+                    </textarea>
+
+                    <span asp-validation-for="Pedido.Mensagem"
+                          class="text-danger small">
+                    </span>
+                </div>
+
+                <div class="pedido-privacidade">
+                    <i class="bi bi-lock"></i>
+
+                    <p>
+                        O seu nome e telefone serão partilhados com o
+                        proprietário para agendar a visita.
+                    </p>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-enviar-pedido">
+                    Enviar pedido de visita
+                    <i class="bi bi-arrow-right ms-2"></i>
+                </button>
+
+            </form>
+
+        </aside>
+
+    </div>
+
+</section>

@@ -1,31 +1,209 @@
+
 @page
 @model Arrendaki.Pages.Anuncios.IndexModel
+
 @{
     ViewData["Title"] = "Imóveis para arrendar";
-}
-<h1>Imóveis para arrendar</h1>
-@if (Model.Anuncios.Count == 0)
-{
-    <p>Ainda não há anúncios publicados.</p>
+
+    var temFiltros =
+        !string.IsNullOrWhiteSpace(Model.Municipio) ||
+        !string.IsNullOrWhiteSpace(Model.Tipologia) ||
+        Model.Maximo.HasValue;
 }
 
-<div class="row g-3">
-    @foreach (var a in Model.Anuncios)
-    {
-        <div class="col-md-4">
-            <div class="card h-100">
-                @if (a.Foto is not null)
-                {
-                    <img src="~/uploads/@a.Foto" alt="@a.Imovel.Titulo" class="card-img-top"
-                         style="height:200px;object-fit:cover" />
-                }
-                <div class="card-body">
-                    <h2 class="h5">@a.Imovel.Titulo</h2>
-                    <p>@a.Imovel.Tipologia, @a.Imovel.Bairro, @a.Imovel.Municipio</p>
-                    <strong>@a.Imovel.PrecoMensal.ToString("N0") Kz por mês</strong>
-                    <p class="text-muted small mb-0">Propriedade não verificada</p>
-                </div>
+<section class="pagina-anuncios">
+
+    <!-- Cabeçalho -->
+    <header class="anuncios-cabecalho">
+        <span class="anuncios-subtitulo">ENCONTRE O SEU PRÓXIMO LAR</span>
+
+        <h1>Imóveis para arrendar</h1>
+
+        <p>
+            Explore os anúncios disponíveis no Arrendaki e encontre
+            um imóvel que corresponda às suas necessidades.
+        </p>
+    </header>
+
+    <!-- Filtros -->
+    <section class="filtros-anuncios">
+        <div class="filtros-titulo">
+            <div>
+                <h2>Encontre o imóvel ideal</h2>
+                <p>Utilize os filtros para refinar a sua pesquisa.</p>
             </div>
+            <span class="filtros-icone" aria-hidden="true">
+                <i class="bi bi-sliders"></i>
+            </span>
         </div>
-    }
-</div>
+
+        <form method="get" class="row g-3 align-items-end" data-live-filters
+              data-filter-url="@Url.Page("/Anuncios/Index", "Filtrar")">
+
+            <div class="col-12 col-md-4">
+                <label asp-for="Municipio" class="form-label">
+                    Município
+                </label>
+
+                <select asp-for="Municipio"
+                        asp-items="@(new SelectList(Model.Municipios))"
+                        class="form-select">
+                    <option value="">Todos os municípios</option>
+                </select>
+            </div>
+
+            <div class="col-12 col-md-3">
+                <label asp-for="Tipologia" class="form-label">
+                    Tipologia
+                </label>
+
+                <select asp-for="Tipologia"
+                        asp-items="@(new SelectList(Model.Tipologias))"
+                        class="form-select">
+                    <option value="">Todas as tipologias</option>
+                </select>
+            </div>
+
+            <div class="col-12 col-md-3">
+                <label asp-for="Maximo" class="form-label">
+                    Renda máxima
+                </label>
+
+                <select asp-for="Maximo" class="form-select">
+                    <option value="">Qualquer renda</option>
+
+                    @foreach (var valor in new[] { 100000m, 250000m, 500000m, 1000000m })
+                    {
+                        <option value="@((long)valor)">
+                            Até @valor.ToString("N0") Kz
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-12 col-md-2">
+                <button type="submit" class="btn btn-primary w-100 btn-pesquisar">
+                    <i class="bi bi-search me-2"></i>
+                    Pesquisar
+                </button>
+            </div>
+
+            @if (temFiltros)
+            {
+                <div class="col-12">
+                    <a asp-page="/Anuncios/Index" class="limpar-filtros">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>
+                        Limpar filtros
+                    </a>
+                </div>
+            }
+        </form>
+    </section>
+
+    <!-- Resultados -->
+    <section class="resultados-anuncios">
+
+        <div class="resultados-cabecalho">
+            <div>
+                <h2>Imóveis encontrados</h2>
+                <p>
+                    Consulte os detalhes de cada anúncio e solicite uma visita.
+                </p>
+            </div>
+
+            <span class="contador-anuncios">
+                <span data-results-count>@Model.Anuncios.Count</span>
+                <span data-results-label>@(Model.Anuncios.Count == 1 ? "imóvel" : "imóveis")</span>
+            </span>
+        </div>
+
+        <div data-live-filter-status class="visually-hidden" role="status" aria-live="polite"></div>
+        <div data-announcement-results>
+        @if (Model.Anuncios.Count == 0)
+        {
+            <div class="anuncios-vazio">
+                <div class="anuncios-vazio-icone">
+                    <i class="bi bi-house-exclamation"></i>
+                </div>
+
+                <h3>Nenhum imóvel encontrado</h3>
+
+                <p>
+                    Não encontramos anúncios que correspondam aos critérios
+                    selecionados. Experimente alterar os filtros.
+                </p>
+
+                <a asp-page="/Anuncios/Index" class="btn btn-primary">
+                    Ver todos os imóveis
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+
+                @foreach (var a in Model.Anuncios)
+                {
+                    <div class="col-12 col-sm-6 col-lg-4">
+                        <article class="anuncio">
+
+                            <div class="anuncio-imagem">
+
+                                @if (!string.IsNullOrWhiteSpace(a.Foto))
+                                {
+                                    <img src="~/uploads/@a.Foto"
+                                         alt="Fotografia do imóvel: @a.Imovel.Titulo"
+                                         loading="lazy" />
+                                }
+                                else
+                                {
+                                    <div class="sem-foto">
+                                        <i class="bi bi-house"></i>
+                                        <span>Fotografia não disponível</span>
+                                    </div>
+                                }
+
+                                <span class="anuncio-etiqueta">
+                                    Não verificada
+                                </span>
+                            </div>
+
+                            <div class="anuncio-conteudo">
+
+                                <p class="anuncio-local">
+                                    <i class="bi bi-geo-alt me-1"></i>
+                                    @a.Imovel.Bairro, @a.Imovel.Municipio
+                                </p>
+
+                                <h3>
+                                    <a asp-page="Detalhe"
+                                       asp-route-id="@a.Imovel.Id"
+                                       class="anuncio-titulo stretched-link">
+                                        @a.Imovel.Titulo
+                                    </a>
+                                </h3>
+
+                                <div class="anuncio-detalhes">
+                                    <span>
+                                        <i class="bi bi-house-door me-1"></i>
+                                        @a.Imovel.Tipologia
+                                    </span>
+                                    <span aria-hidden="true">•</span>
+                                    <span>Arrendamento</span>
+                                </div>
+
+                                <div class="anuncio-preco">
+                                    @a.Imovel.PrecoMensal.ToString("N0") Kz
+                                    <span>/ mês</span>
+                                </div>
+
+                            </div>
+                        </article>
+                    </div>
+                }
+
+            </div>
+        }
+        </div>
+    </section>
+</section>

@@ -8,7 +8,8 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Plano> Planos => Set<Plano>();
     public DbSet<Subscricao> Subscricoes => Set<Subscricao>();
     public DbSet<Imovel> Imoveis => Set<Imovel>();
-    public DbSet<Imovel.Fotografia> Fotografias => Set<Imovel.Fotografia>();
+    public DbSet<Fotografia> Fotografias => Set<Fotografia>();
+    public DbSet<PedidoVisita> PedidosVisita => Set<PedidoVisita>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {

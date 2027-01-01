@@ -1,0 +1,121 @@
+@page
+@model Arrendaki.Pages.Imoveis.PedidosModel
+
+@{
+    ViewData["Title"] = "Pedidos de visita";
+}
+
+<section class="pedidos-container">
+
+    <div class="pedidos-cabecalho">
+        <div>
+            <span class="pedidos-etiqueta">ÁREA DO PROPRIETÁRIO</span>
+            <h1>Pedidos de visita</h1>
+            <p>
+                Acompanhe os interessados que solicitaram uma visita aos seus imóveis.
+            </p>
+        </div>
+
+        <a asp-page="Index" class="btn-voltar-imoveis">
+            <i class="bi bi-arrow-left"></i>
+            Meus imóveis
+        </a>
+    </div>
+
+    <div class="pedidos-resumo">
+        <div class="pedidos-resumo-icon">
+            <i class="bi bi-calendar-check"></i>
+        </div>
+        <div>
+            <span>Total de pedidos recebidos</span>
+            <strong>@Model.Pedidos.Count</strong>
+        </div>
+    </div>
+
+    @if (Model.Pedidos.Count == 0)
+    {
+        <div class="pedidos-vazio">
+            <div class="pedidos-vazio-icon">
+                <i class="bi bi-calendar-x"></i>
+            </div>
+
+            <h3>Ainda não recebeu pedidos</h3>
+
+            <p>
+                Quando alguém solicitar uma visita a um dos seus imóveis,
+                os dados do pedido aparecerão aqui.
+            </p>
+
+            <a asp-page="Index" class="btn-pedidos-acao">
+                Ver meus imóveis
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="pedidos-lista-cabecalho">
+            <h2>Pedidos recebidos</h2>
+            <span>@Model.Pedidos.Count pedido(s)</span>
+        </div>
+
+        <div class="pedidos-lista">
+            @foreach (var p in Model.Pedidos)
+            {
+                <article class="pedido-card">
+
+                    <div class="pedido-card-topo">
+                        <div class="pedido-imovel-icon">
+                            <i class="bi bi-house-door"></i>
+                        </div>
+
+                        <div class="pedido-imovel-info">
+                            <span>IMÓVEL SOLICITADO</span>
+                            <h3>@p.Imovel.Titulo</h3>
+                        </div>
+                    </div>
+
+                    <div class="pedido-card-dados">
+
+                        <div class="pedido-dado">
+                            <i class="bi bi-person"></i>
+                            <div>
+                                <span>Interessado</span>
+                                <strong>@p.Nome</strong>
+                            </div>
+                        </div>
+
+                        <div class="pedido-dado">
+                            <i class="bi bi-telephone"></i>
+                            <div>
+                                <span>Contacto telefónico</span>
+                                <a href="tel:@p.Telefone">@p.Telefone</a>
+                            </div>
+                        </div>
+
+                        <div class="pedido-dado">
+                            <i class="bi bi-calendar-event"></i>
+                            <div>
+                                <span>Data preferida para visita</span>
+                                <strong>@p.DataPreferida.ToString("dd/MM/yyyy")</strong>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    @if (p.Mensagem is not null)
+                    {
+                        <div class="pedido-mensagem">
+                            <span>
+                                <i class="bi bi-chat-left-text"></i>
+                                Mensagem do interessado
+                            </span>
+                            <p>@p.Mensagem</p>
+                        </div>
+                    }
+
+                </article>
+            }
+        </div>
+    }
+
+</section>

@@ -1,8 +1,180 @@
 ﻿@page
 @model IndexModel
+
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Imóveis para arrendar";
 }
 
+<section class="capa">
+    <div class="container capa-conteudo">
+        <span class="capa-etiqueta">ARRENDAKI · LUANDA</span>
 
-</div>
+        <h1>Imóveis para arrendar em <span>Angola.</span></h1>
+
+        <p class="capa-descricao">
+            Pesquise por município, tipologia e valor mensal. Consulte os anúncios
+            e envie pedidos de visita diretamente ao proprietário.
+        </p>
+
+        <form method="get" asp-page="/Anuncios/Index" class="pesquisa">
+
+            <div class="campo-pesquisa">
+                <label for="municipio">Município</label>
+                <select id="municipio" name="Municipio" class="form-select">
+                    <option value="">Todos os municípios</option>
+                    @foreach (var municipio in Model.Municipios)
+                    {
+                        <option value="@municipio">@municipio</option>
+                    }
+                </select>
+            </div>
+
+            <div class="campo-pesquisa">
+                <label for="tipologia">Tipologia</label>
+                <select id="tipologia" name="Tipologia" class="form-select" aria-label="Tipologia">
+                    <option value="">Todas as tipologias</option>
+                    @foreach (var t in Arrendaki.Models.Opcoes.Tipologias)
+                    {
+                        <option value="@t">@t</option>
+                    }
+                </select>
+            </div>
+
+            <div class="campo-pesquisa">
+                <label for="maximo">Renda máxima</label>
+                <select id="maximo" name="Maximo" class="form-select" aria-label="Renda máxima">
+                    <option value="">Sem limite definido</option>
+                    <option value="100000">100 000 Kz</option>
+                    <option value="250000">250 000 Kz</option>
+                    <option value="500000">500 000 Kz</option>
+                    <option value="1000000">1 000 000 Kz</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-pesquisar">
+                Encontrar imóvel
+                <span aria-hidden="true">→</span>
+            </button>
+        </form>
+    </div>
+</section>
+
+<section class="secao-intro">
+    <div>
+        <span class="sobretitulo">PESQUISA DE IMÓVEIS</span>
+        <h2>Consulte anúncios e contacte proprietários.</h2>
+    </div>
+
+    <p>
+        Veja a localização, tipologia, renda e fotografias de cada imóvel.
+        Os pedidos de visita são enviados através da página do anúncio.
+    </p>
+</section>
+
+<section class="secao-anuncios">
+        <div class="secao-cabecalho">
+            <div>
+                <span class="sobretitulo">ANÚNCIOS</span>
+                <h2>Imóveis publicados recentemente</h2>
+                <p>Lista dos anúncios disponíveis mais recentes.</p>
+            </div>
+
+            <a asp-page="/Anuncios/Index" class="link-ver-todos">
+                Explorar anúncios <span aria-hidden="true">→</span>
+            </a>
+        </div>
+
+        @if (Model.Recentes.Count == 0)
+        {
+            <div class="anuncios-vazio" role="status">
+                <h3>Não existem anúncios disponíveis</h3>
+                <p>Os imóveis publicados serão apresentados nesta página.</p>
+                <a asp-page="/Anuncios/Index" class="btn btn-primary">Ver anúncios</a>
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var d in Model.Recentes)
+                {
+                    <div class="col-sm-6 col-lg-4">
+                        <article class="anuncio">
+                            <div class="anuncio-imagem">
+                                @if (d.Foto is not null)
+                                {
+                                    <img src="~/uploads/@d.Foto" alt="Fotografia do imóvel: @d.Imovel.Titulo" loading="lazy" />
+                                }
+                                else
+                                {
+                                    <div class="sem-foto">
+                                        <span>Fotografia indisponível</span>
+                                    </div>
+                                }
+                                <span class="anuncio-etiqueta">Disponível</span>
+                            </div>
+                            <div class="anuncio-conteudo">
+                                <p class="anuncio-local">@d.Imovel.Municipio, @d.Imovel.Bairro</p>
+                                <h3>
+                                    <a asp-page="/Anuncios/Detalhe" asp-route-id="@d.Imovel.Id"
+                                       class="anuncio-titulo stretched-link">
+                                        @d.Imovel.Titulo
+                                    </a>
+                                </h3>
+                                <div class="anuncio-detalhes"><span>@d.Imovel.Tipologia</span></div>
+                                <div class="anuncio-preco">
+                                    @d.Imovel.PrecoMensal.ToString("N0")
+                                    <span>Kz / mês</span>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+
+<section class="secao-funcionamento">
+    <div class="secao-cabecalho secao-cabecalho-centro">
+        <div>
+            <span class="sobretitulo">PROCESSO</span>
+            <h2>Como utilizar o Arrendaki</h2>
+            <p>Consulte as condições e confirme os detalhes com o proprietário.</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <article class="etapa">
+                <span class="etapa-numero">01</span>
+                <h3>Pesquisar</h3>
+                <p>Filtre os anúncios por município, tipologia e renda mensal.</p>
+            </article>
+        </div>
+        <div class="col-md-4">
+            <article class="etapa">
+                <span class="etapa-numero">02</span>
+                <h3>Consultar</h3>
+                <p>Leia as informações disponíveis e veja as fotografias do imóvel.</p>
+            </article>
+        </div>
+        <div class="col-md-4">
+            <article class="etapa">
+                <span class="etapa-numero">03</span>
+                <h3>Solicitar visita</h3>
+                <p>Envie os seus dados e uma data preferida na página do anúncio.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="secao-proprietarios">
+    <div class="proprietario-texto">
+        <span class="sobretitulo">PROPRIETÁRIOS</span>
+        <h2>Publicação e gestão de imóveis</h2>
+        <p>Registe um imóvel, adicione fotografias e acompanhe os pedidos de visita recebidos.</p>
+        <a asp-page="/Anunciar" class="btn btn-proprietario">Anunciar um imóvel</a>
+    </div>
+    <div class="proprietario-imagem">
+        <img src="~/img/Procurar.jpg" alt="Pessoa a utilizar um computador portátil" loading="lazy" />
+    </div>
+</section>
