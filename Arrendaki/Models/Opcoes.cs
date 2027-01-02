@@ -9,7 +9,7 @@ public static class Opcoes
         "Lunda Sul", "Malanje", "Moxico", "Moxico Leste", "Namibe", "Uíge", "Zaire"
     ];
 
-    public static readonly string[] Tipologias = ["T0", "T1", "T2", "T3", "T4", "T5+"];
+    public static readonly string[] Tipologias = ["T1", "T2", "T3", "T4", "T5+"];
     public static readonly string[] MunicipiosLuanda =
 [
     "Belas", "Cacuaco", "Camama", "Cazenga", "Hoji ya Henda", "Ingombota",
